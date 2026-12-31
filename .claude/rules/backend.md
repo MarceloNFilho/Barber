@@ -1,13 +1,10 @@
 ---
 paths:
-  - "app/_actions/**"
-  - "app/_data/**"
-  - "app/_lib/**"
-  - "app/api/**"
   - "src/app/api/**"
   - "src/server/**"
   - "src/features/**/server/**"
   - "src/features/**/domain/**"
+  - "src/features/**/actions.ts"
 ---
 
 # Server

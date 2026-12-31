@@ -1,7 +1,6 @@
 ---
 paths:
-  - "app/**/*.tsx"
-  - "app/globals.css"
+  - "src/app/globals.css"
   - "src/app/**/*.tsx"
   - "src/components/**"
   - "src/features/**/components/**"

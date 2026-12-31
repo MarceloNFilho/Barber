@@ -1,23 +1,29 @@
 import { getServerSession } from "next-auth"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { createBooking } from "@/app/_actions/create-booking"
-import { deleteBooking } from "@/app/_actions/delete-booking"
-import { getBookings } from "@/app/_actions/get-bookings"
-import { getDayAvailability } from "@/app/_actions/get-day-availability"
-import { getConcludedBookings } from "@/app/_data/get-concluded-bookings"
-import { getConfirmedBookings } from "@/app/_data/get-confirmed-bookings"
-import { db } from "@/app/_lib/prisma"
+import { ZodError } from "zod"
+import {
+  cancelBooking,
+  createBooking,
+  getBusyDatesByShop,
+  getShopBusyDates,
+} from "@/features/bookings/actions"
+import {
+  listConcludedBookings,
+  listConfirmedBookings,
+} from "@/features/bookings/server/queries"
+import { db } from "@/server/db"
 import {
   clearDatabase,
   createShop,
   createUser,
+  getService,
   getSlot,
 } from "../support/fixtures"
 
 vi.mock("next-auth", () => ({ getServerSession: vi.fn() }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 
-const SLOT_TAKEN = "Esse horário acabou de ser reservado. Escolha outro."
+const SLOT_TAKEN = { ok: false, code: "slot-taken" }
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
 function signIn(user: { id: string } | null) {
@@ -35,7 +41,15 @@ async function createScenario() {
     ]),
     createShop(db, "Tesoura", [{ name: "Barba", price: 35 }]),
   ])
-  return { ana, bruno, shop, otherShop }
+  return {
+    ana,
+    bruno,
+    shop,
+    otherShop,
+    barba: getService(shop, "Barba"),
+    cabelo: getService(shop, "Cabelo"),
+    otherBarba: getService(otherShop, "Barba"),
+  }
 }
 
 let scenario: Awaited<ReturnType<typeof createScenario>>
@@ -48,9 +62,9 @@ beforeEach(async () => {
 describe("createBooking", () => {
   it("books for the signed-in client (BR-05)", async () => {
     const date = getSlot(1, 10)
-    const serviceId = scenario.shop.services[0].id
+    const serviceId = scenario.barba.id
 
-    expect(await createBooking({ serviceId, date })).toEqual({})
+    expect(await createBooking({ serviceId, date })).toEqual({ ok: true })
     expect(await db.booking.findMany()).toMatchObject([
       { userId: scenario.ana.id, serviceId, date },
     ])
@@ -60,19 +74,19 @@ describe("createBooking", () => {
     signIn(null)
     await expect(
       createBooking({
-        serviceId: scenario.shop.services[0].id,
+        serviceId: scenario.barba.id,
         date: getSlot(1, 10),
       }),
-    ).rejects.toThrow("Usuário não autenticado.")
+    ).rejects.toThrow("Unauthenticated")
     expect(await db.booking.count()).toBe(0)
   })
 
   it("refuses a time in the past (BR-03)", async () => {
     const result = await createBooking({
-      serviceId: scenario.shop.services[0].id,
+      serviceId: scenario.barba.id,
       date: getSlot(-1, 10),
     })
-    expect(result.error).toBe("Esse horário já passou. Escolha outro.")
+    expect(result).toEqual({ ok: false, code: "past-slot" })
     expect(await db.booking.count()).toBe(0)
   })
 
@@ -81,57 +95,59 @@ describe("createBooking", () => {
     ["an invalid date", () => new Date("x")],
   ])("refuses %s (BR-01)", async (_, getDate) => {
     const result = await createBooking({
-      serviceId: scenario.shop.services[0].id,
+      serviceId: scenario.barba.id,
       date: getDate(),
     })
-    expect(result.error).toBe("Horário inválido.")
+    expect(result).toEqual({ ok: false, code: "invalid-slot" })
   })
 
   it("refuses a service that does not exist", async () => {
     const result = await createBooking({ serviceId: "x", date: getSlot(1, 10) })
-    expect(result.error).toBe("Serviço não encontrado.")
+    expect(result).toEqual({ ok: false, code: "service-not-found" })
   })
 
   it("refuses a slot taken by another service of the shop (BR-04)", async () => {
-    const [first, second] = scenario.shop.services
+    const { barba: first, cabelo: second } = scenario
     const date = getSlot(1, 10)
     await createBooking({ serviceId: first.id, date })
 
     signIn(scenario.bruno)
     const result = await createBooking({ serviceId: second.id, date })
-    expect(result.error).toBe(SLOT_TAKEN)
+    expect(result).toEqual(SLOT_TAKEN)
   })
 
   it("accepts the same slot in another shop (BR-04)", async () => {
     const date = getSlot(1, 10)
-    await createBooking({ serviceId: scenario.shop.services[0].id, date })
+    await createBooking({ serviceId: scenario.barba.id, date })
 
     signIn(scenario.bruno)
-    const serviceId = scenario.otherShop.services[0].id
-    expect(await createBooking({ serviceId, date })).toEqual({})
+    const serviceId = scenario.otherBarba.id
+    expect(await createBooking({ serviceId, date })).toEqual({ ok: true })
   })
 
   it("lets only one of several simultaneous requests win (BR-04)", async () => {
     const date = getSlot(1, 10)
-    const serviceId = scenario.shop.services[0].id
+    const serviceId = scenario.barba.id
     const results = await Promise.all(
       Array.from({ length: 5 }, () => createBooking({ serviceId, date })),
     )
 
-    expect(results.filter(({ error }) => !error)).toHaveLength(1)
-    expect(results.filter(({ error }) => error === SLOT_TAKEN)).toHaveLength(4)
+    expect(results.filter(({ ok }) => ok)).toHaveLength(1)
+    expect(results.filter(({ ok }) => !ok)).toEqual(
+      Array.from({ length: 4 }, () => SLOT_TAKEN),
+    )
     expect(await db.booking.count()).toBe(1)
   })
 
   it.todo("refuses a time outside opening hours (BR-01)")
 })
 
-describe("deleteBooking", () => {
+describe("cancelBooking", () => {
   async function bookAsAna() {
     const booking = await db.booking.create({
       data: {
         userId: scenario.ana.id,
-        serviceId: scenario.shop.services[0].id,
+        serviceId: scenario.barba.id,
         date: getSlot(1, 10),
       },
     })
@@ -139,23 +155,21 @@ describe("deleteBooking", () => {
   }
 
   it("cancels the client's own booking (BR-06)", async () => {
-    await deleteBooking(await bookAsAna())
+    expect(await cancelBooking(await bookAsAna())).toEqual({ ok: true })
     expect(await db.booking.count()).toBe(0)
   })
 
   it("never cancels the booking of another client (BR-06)", async () => {
     const id = await bookAsAna()
     signIn(scenario.bruno)
-    await expect(deleteBooking(id)).rejects.toThrow(
-      "Agendamento não encontrado.",
-    )
+    expect(await cancelBooking(id)).toEqual({ ok: false, code: "not-found" })
     expect(await db.booking.count()).toBe(1)
   })
 
   it("refuses without a session (BR-06)", async () => {
     const id = await bookAsAna()
     signIn(null)
-    await expect(deleteBooking(id)).rejects.toThrow("Usuário não autenticado.")
+    await expect(cancelBooking(id)).rejects.toThrow("Unauthenticated")
     expect(await db.booking.count()).toBe(1)
   })
 
@@ -168,22 +182,24 @@ describe("availability", () => {
 
   it("shows the busy times of the shop, without ids or clients (BR-08)", async () => {
     const date = getSlot(1, 10)
-    const [first, second] = scenario.shop.services
+    const { barba: first, cabelo: second } = scenario
     await book(first.id, date)
     await book(first.id, getSlot(2, 10))
-    await book(scenario.otherShop.services[0].id, getSlot(1, 11))
+    await book(scenario.otherBarba.id, getSlot(1, 11))
 
-    expect(await getBookings({ serviceId: second.id, date })).toEqual([
-      { date },
-    ])
+    await book(second.id, getSlot(1, 12))
+
+    expect(
+      await getShopBusyDates({ barbershopId: scenario.shop.id, day: date }),
+    ).toEqual([date, getSlot(1, 12)])
   })
 
   it("groups the busy times of the day by shop (BR-08)", async () => {
-    await book(scenario.shop.services[0].id, getSlot(1, 10))
-    await book(scenario.shop.services[1].id, getSlot(1, 11))
-    await book(scenario.otherShop.services[0].id, getSlot(2, 10))
+    await book(scenario.barba.id, getSlot(1, 10))
+    await book(scenario.cabelo.id, getSlot(1, 11))
+    await book(scenario.otherBarba.id, getSlot(2, 10))
 
-    const busy = await getDayAvailability({
+    const busy = await getBusyDatesByShop({
       from: getSlot(1, 0),
       to: getSlot(1, 23, 59),
     })
@@ -198,14 +214,14 @@ describe("availability", () => {
   ])("refuses a period that is %s", async (_, range) => {
     const from = getSlot(1, 0)
     await expect(
-      getDayAvailability({ from, to: new Date(from.getTime() + range) }),
-    ).rejects.toThrow("Período inválido.")
+      getBusyDatesByShop({ from, to: new Date(from.getTime() + range) }),
+    ).rejects.toThrow(ZodError)
   })
 })
 
 describe("client bookings", () => {
   it("separates confirmed from concluded and hides other clients (BR-06)", async () => {
-    const serviceId = scenario.shop.services[0].id
+    const serviceId = scenario.barba.id
     const [soon, later, recent, old] = [
       getSlot(1, 10),
       getSlot(3, 10),
@@ -223,15 +239,15 @@ describe("client bookings", () => {
       ],
     })
 
-    const confirmed = await getConfirmedBookings()
-    const concluded = await getConcludedBookings()
+    const confirmed = await listConfirmedBookings()
+    const concluded = await listConcludedBookings()
     expect(confirmed.map(({ date }) => date)).toEqual([soon, later])
     expect(concluded.map(({ date }) => date)).toEqual([recent, old])
   })
 
   it("returns nothing without a session (BR-06)", async () => {
     signIn(null)
-    expect(await getConfirmedBookings()).toEqual([])
-    expect(await getConcludedBookings()).toEqual([])
+    expect(await listConfirmedBookings()).toEqual([])
+    expect(await listConcludedBookings()).toEqual([])
   })
 })

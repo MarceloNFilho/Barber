@@ -1,4 +1,4 @@
-import type { PrismaClient } from "../../generated/prisma/client"
+import type { PrismaClient } from "../../src/generated/prisma/client"
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
@@ -56,4 +56,13 @@ export function getSlot(daysAhead: number, hours: number, minutes = 0) {
   date.setDate(date.getDate() + daysAhead)
   date.setHours(hours, minutes, 0, 0)
   return date
+}
+
+export function getService<Service extends { name: string }>(
+  shop: { services: Service[] },
+  name: string,
+) {
+  const service = shop.services.find((candidate) => candidate.name === name)
+  if (!service) throw new Error(`Missing service ${name}`)
+  return service
 }

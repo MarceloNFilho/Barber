@@ -3,7 +3,12 @@ import { defineConfig } from "vitest/config"
 
 process.env.TZ = "America/Sao_Paulo"
 
-const alias = { "@": fileURLToPath(new URL(".", import.meta.url)) }
+const alias = {
+  "@": fileURLToPath(new URL("./src", import.meta.url)),
+  "server-only": fileURLToPath(
+    new URL("./tests/support/server-only.ts", import.meta.url),
+  ),
+}
 
 export default defineConfig({
   test: {
@@ -12,7 +17,7 @@ export default defineConfig({
         resolve: { alias },
         test: {
           name: "unit",
-          include: ["app/**/*.test.ts"],
+          include: ["src/**/*.test.ts"],
           environment: "node",
         },
       },
