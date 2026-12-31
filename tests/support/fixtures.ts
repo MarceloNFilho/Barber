@@ -48,19 +48,16 @@ export function createShop(
 }
 
 export function createUser(db: PrismaClient, name: string) {
-  return db.user.create({ data: { name } })
+  const email = `${encodeURIComponent(name)}@example.com`
+  return db.user.create({ data: { name, email } })
 }
 
-export function createSession(
-  db: PrismaClient,
-  userId: string,
-  sessionToken: string,
-) {
+export function createSession(db: PrismaClient, userId: string, token: string) {
   return db.session.create({
     data: {
       userId,
-      sessionToken,
-      expires: new Date(Date.now() + DAY_IN_MS),
+      token,
+      expiresAt: new Date(Date.now() + DAY_IN_MS),
     },
   })
 }

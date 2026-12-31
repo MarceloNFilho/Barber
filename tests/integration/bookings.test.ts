@@ -1,4 +1,3 @@
-import { getServerSession } from "next-auth"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
 import { GET as getDay } from "@/app/api/availability/route"
@@ -9,7 +8,9 @@ import {
   listConcludedBookings,
   listConfirmedBookings,
 } from "@/features/bookings/server/queries"
+import type { User } from "@/generated/prisma/client"
 import { db } from "@/server/db"
+import { getCurrentUser } from "@/server/session"
 import {
   clearDatabase,
   createShop,
@@ -19,7 +20,7 @@ import {
   getSlot,
 } from "../support/fixtures"
 
-vi.mock("next-auth", () => ({ getServerSession: vi.fn() }))
+vi.mock("@/server/session", () => ({ getCurrentUser: vi.fn() }))
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
   unstable_cache: (read: unknown) => read,
@@ -27,8 +28,10 @@ vi.mock("next/cache", () => ({
 
 const SLOT_TAKEN = { ok: false, code: "slot-taken" }
 
-function signIn(user: { id: string } | null) {
-  vi.mocked(getServerSession).mockResolvedValue(user && { user })
+function signIn(user: User | null) {
+  vi.mocked(getCurrentUser).mockResolvedValue(
+    user && { ...user, name: user.name ?? "", email: user.email ?? "" },
+  )
 }
 
 async function createScenario() {

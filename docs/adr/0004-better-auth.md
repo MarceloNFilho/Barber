@@ -13,4 +13,4 @@ Use Better Auth with Google only and database sessions. Keep existing users and 
 
 ## Consequences
 
-Everyone signs in once more. The Google return address changes, so it is registered before publishing.
+Everyone signs in once more. The Google return address stays the same (`/api/auth/callback/google`). `BETTER_AUTH_SECRET` is set on Vercel before publishing. The session is also kept in a signed cookie for five minutes, so a session ended on another device can last that long.

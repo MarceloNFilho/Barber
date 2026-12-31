@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test"
+import { TEST_AUTH_SECRET } from "./tests/support/auth-secret"
 import { getTestDatabaseUrl } from "./tests/support/database-url"
 
 const PORT = 3100
@@ -31,12 +32,11 @@ export default defineConfig({
   ],
   webServer: {
     command: `rm -rf .next/cache/fetch-cache && npx next start -p ${PORT}`,
-    url: `${baseURL}/api/auth/session`,
+    url: `${baseURL}/api/auth/ok`,
     reuseExistingServer: false,
     env: {
       DATABASE_URL: getTestDatabaseUrl("e2e"),
-      NEXTAUTH_URL: baseURL,
-      NEXT_AUTH_SECRET: "only-for-tests",
+      BETTER_AUTH_SECRET: TEST_AUTH_SECRET,
       GOOGLE_CLIENT_ID: "test",
       GOOGLE_CLIENT_SECRET: "test",
     },

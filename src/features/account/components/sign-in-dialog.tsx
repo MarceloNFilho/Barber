@@ -7,9 +7,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { signIn } from "next-auth/react"
 import Image from "next/image"
 import { useState } from "react"
+import { signInWithGoogle } from "../auth-client"
 
 interface SignInDialogProps {
   onBeforeSignIn?: () => void
@@ -25,7 +25,10 @@ export function SignInDialog({
   function handleSignInWithGoogleClick() {
     onBeforeSignIn?.()
     setIsRedirecting(true)
-    signIn("google").catch(() => setIsRedirecting(false))
+    signInWithGoogle().catch((error) => {
+      console.error(error)
+      setIsRedirecting(false)
+    })
   }
 
   return (

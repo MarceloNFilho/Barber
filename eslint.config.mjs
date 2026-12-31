@@ -71,7 +71,7 @@ export default defineConfig([
       FEATURE_INTERNALS,
       SERVER,
       {
-        regex: "^(react|react-dom|next|next-auth)(/|$)|^\\.\\./",
+        regex: "^(react|react-dom|next|better-auth)(/|$)|^\\.\\./",
         message: "The domain is plain TypeScript.",
       },
     ],
