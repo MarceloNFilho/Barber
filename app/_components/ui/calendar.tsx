@@ -1,61 +1,84 @@
 "use client"
 
 import * as React from "react"
+import { format } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker } from "react-day-picker"
+import {
+  DayContent,
+  DayContentProps,
+  DayPicker,
+  Row,
+  RowProps,
+  useDayPicker,
+} from "react-day-picker"
 
 import { cn } from "@/app/_lib/utils"
 import { buttonVariants } from "@/app/_components/ui/button"
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 
+// Semanas que já passaram só ocupariam espaço: o calendário começa na atual.
+function UpcomingRow(props: RowProps) {
+  const { fromDate } = useDayPicker()
+  if (fromDate && props.dates.every((date) => date < fromDate)) return null
+  return <Row {...props} />
+}
+
+// Marca onde começa o mês seguinte quando ele aparece na mesma grade.
+function DayLabel(props: DayContentProps) {
+  const { locale } = useDayPicker()
+  if (!props.activeModifiers.outside || props.date.getDate() !== 1)
+    return <DayContent {...props} />
+
+  return (
+    <span className="flex flex-col items-center leading-none">
+      1
+      <span className="mt-0.5 text-xs font-normal">
+        {format(props.date, "MMM", { locale })}
+      </span>
+    </span>
+  )
+}
+
 function Calendar({
   className,
   classNames,
-  showOutsideDays = true,
+  showOutsideDays = false,
   ...props
 }: CalendarProps) {
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-3", className)}
+      className={className}
       classNames={{
-        months: "flex flex-col space-y-4 sm:space-x-4 sm:space-y-0",
-        month: "space-y-4",
-        caption: "flex justify-center pt-1 relative items-center",
-        caption_label: "text-sm font-medium",
-        nav: "space-x-1 flex items-center",
+        month: "space-y-3",
+        caption: "flex h-11 items-center justify-between",
+        caption_label: "type-item capitalize",
+        nav: "flex items-center",
         nav_button: cn(
-          buttonVariants({ variant: "outline" }),
-          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100",
+          buttonVariants({ variant: "ghost", size: "icon" }),
+          "disabled:bg-transparent disabled:opacity-30",
         ),
-        nav_button_previous: "absolute left-1",
-        nav_button_next: "absolute right-1",
-        table: "w-full border-collapse space-y-1",
-        head_row: "flex",
-        head_cell:
-          "text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]",
-        row: "flex w-full mt-2",
-        cell: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-        day: cn(
-          buttonVariants({ variant: "ghost" }),
-          "h-9 w-9 p-0 font-normal aria-selected:opacity-100",
-        ),
-        day_range_end: "day-range-end",
+        table: "w-full border-collapse",
+        head_row: "grid grid-cols-7",
+        head_cell: "pb-2 text-[0.8125rem] font-normal text-muted-foreground",
+        row: "grid grid-cols-7",
+        cell: "p-0.5",
+        day: "relative mx-auto flex h-11 w-full max-w-11 items-center justify-center rounded-md text-base font-medium tabular-nums transition-colors hover:bg-accent",
         day_selected:
-          "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
-        day_today: "bg-accent text-accent-foreground",
-        day_outside:
-          "day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
-        day_disabled: "text-muted-foreground opacity-50",
-        day_range_middle:
-          "aria-selected:bg-accent aria-selected:text-accent-foreground",
+          "bg-primary text-primary-foreground hover:bg-primary focus:bg-primary",
+        day_today:
+          "after:absolute after:bottom-1.5 after:h-0.5 after:w-3 after:rounded-md after:bg-current",
+        day_disabled:
+          "pointer-events-none font-normal text-muted-foreground opacity-45",
         day_hidden: "invisible",
         ...classNames,
       }}
       components={{
-        IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
-        IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
+        Row: UpcomingRow,
+        DayContent: DayLabel,
+        IconLeft: () => <ChevronLeft className="h-5 w-5" strokeWidth={1.5} />,
+        IconRight: () => <ChevronRight className="h-5 w-5" strokeWidth={1.5} />,
       }}
       {...props}
     />

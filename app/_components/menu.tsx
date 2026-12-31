@@ -1,123 +1,146 @@
 "use client"
 
-import { HomeIcon, CalendarIcon, LogOutIcon, LogInIcon } from "lucide-react"
-import { quickSearchOptions } from "../_constants/quick-search-options"
-import { Button } from "./ui/button"
-import { SheetClose, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet"
-import { Avatar, AvatarImage } from "./ui/avatar"
-import Image from "next/image"
-import Link from "next/link"
-import { Dialog, DialogTrigger } from "./ui/dialog"
+import { CalendarIcon, HomeIcon, LogOutIcon, StoreIcon } from "lucide-react"
 import { signOut, useSession } from "next-auth/react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import {
+  getQuickSearchHref,
+  quickSearchOptions,
+} from "../_constants/quick-search-options"
 import { SignInDialog } from "./sign-in-dialog"
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
+import { Button } from "./ui/button"
+import { Dialog, DialogTrigger } from "./ui/dialog"
+import {
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "./ui/sheet"
+
+const ITEM_CLASS =
+  "flex min-h-[52px] w-full items-center gap-4 rounded-md px-3 text-left text-[1.0625rem] font-medium transition-colors hover:bg-accent aria-[current=page]:bg-secondary"
 
 export function Menu() {
-  function handleSignOutClick() {
-    signOut()
-  }
-
   const { data } = useSession()
+  const pathname = usePathname()
 
   return (
-    <SheetContent className="p-5">
+    <SheetContent
+      className="focus-visible:ring-0 sm:max-w-[380px]"
+      // Sem isto o foco começaria em "Sair da conta", o primeiro botão.
+      onOpenAutoFocus={(event) => {
+        event.preventDefault()
+        ;(event.currentTarget as HTMLElement).focus()
+      }}
+    >
       <SheetHeader>
-        <SheetTitle className="text-left text-lg font-bold">Menu</SheetTitle>
+        <SheetTitle>Menu</SheetTitle>
+        <SheetDescription className="sr-only">
+          Navegação, serviços e conta
+        </SheetDescription>
       </SheetHeader>
 
-      <div className="flex items-center gap-3 border-b border-solid py-5">
+      <SheetBody className="px-3 py-4">
         {data?.user ? (
-          <>
+          <div className="flex items-center gap-4 px-3 py-3">
             <Avatar className="h-12 w-12">
-              <AvatarImage
-                src={data.user.image ?? ``}
-                className="rounded-full border-2 border-primary object-cover"
-              />
+              <AvatarImage src={data.user.image ?? ""} alt="" />
+              <AvatarFallback>{data.user.name?.[0]}</AvatarFallback>
             </Avatar>
-
-            <div className="flex flex-col">
-              <p className="font-bold">{data.user.name}</p>
-              <p className="text-xs">{data.user.email}</p>
+            <div className="min-w-0">
+              <p className="type-item truncate">{data.user.name}</p>
+              <p className="truncate text-sm text-muted-foreground">
+                {data.user.email}
+              </p>
             </div>
-          </>
+          </div>
         ) : (
-          <div className="flex w-full items-center justify-between">
-            <h2 className="font-bold">Olá, faça seu login!</h2>
+          <div className="px-3 py-3">
+            <p className="mb-4 text-muted-foreground">
+              Entre para marcar horários e acompanhar seus agendamentos.
+            </p>
             <Dialog>
               <DialogTrigger asChild>
-                <Button size="icon" className="rounded-lg">
-                  <LogInIcon size={20} />
+                <Button size="lg" className="w-full">
+                  Entrar
                 </Button>
               </DialogTrigger>
-
               <SignInDialog />
             </Dialog>
           </div>
         )}
-      </div>
 
-      <div className="flex flex-col gap-1 border-b border-solid py-5">
-        <Button className="justify-start gap-2" asChild>
-          <Link href="/">
-            <HomeIcon size={16} />
-            <p className="text-sm font-normal">Inicio</p>
-          </Link>
-        </Button>
-
-        {data?.user ? (
-          <Button variant="ghost" className="justify-start gap-2" asChild>
-            <Link href="/bookings">
-              <CalendarIcon size={16} />
-              <p className="text-sm font-normal">Agendamentos</p>
+        <nav aria-label="Principal" className="mt-3 border-t pt-3">
+          <SheetClose asChild>
+            <Link
+              href="/"
+              className={ITEM_CLASS}
+              aria-current={pathname === "/" ? "page" : undefined}
+            >
+              <HomeIcon size={20} strokeWidth={1.5} />
+              Início
             </Link>
-          </Button>
-        ) : (
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button
-                variant="ghost"
-                className="items-center justify-start gap-2 rounded-lg"
+          </SheetClose>
+          <SheetClose asChild>
+            <Link
+              href="/barbershops"
+              className={ITEM_CLASS}
+              aria-current={pathname === "/barbershops" ? "page" : undefined}
+            >
+              <StoreIcon size={20} strokeWidth={1.5} />
+              Barbearias
+            </Link>
+          </SheetClose>
+
+          {data?.user ? (
+            <SheetClose asChild>
+              <Link
+                href="/bookings"
+                className={ITEM_CLASS}
+                aria-current={pathname === "/bookings" ? "page" : undefined}
               >
-                <CalendarIcon size={16} />
-                <p className="text-sm font-normal">Agendamentos</p>
-              </Button>
-            </DialogTrigger>
-            <SignInDialog />
-          </Dialog>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1 border-b border-solid py-5">
-        {quickSearchOptions.map((option) => {
-          return (
-            <SheetClose key={option.title} asChild>
-              <Button variant="ghost" className="justify-start gap-2" asChild>
-                <Link href={`barbershops?service=${option.title}`}>
-                  <Image
-                    src={option.imageUrl}
-                    alt={option.title}
-                    height={16}
-                    width={16}
-                  />
-                  <p className="text-sm font-normal">{option.title}</p>
-                </Link>
-              </Button>
+                <CalendarIcon size={20} strokeWidth={1.5} />
+                Agendamentos
+              </Link>
             </SheetClose>
-          )
-        })}
-      </div>
+          ) : (
+            <Dialog>
+              <DialogTrigger className={ITEM_CLASS}>
+                <CalendarIcon size={20} strokeWidth={1.5} />
+                Agendamentos
+              </DialogTrigger>
+              <SignInDialog />
+            </Dialog>
+          )}
+        </nav>
 
-      {data?.user && (
-        <div className="flex flex-col gap-1 py-5">
-          <Button
-            variant="ghost"
-            className="justify-start gap-2"
-            onClick={handleSignOutClick}
-          >
-            <LogOutIcon size={16} />
-            <p className="text-sm font-normal">Sair da conta</p>
-          </Button>
-        </div>
-      )}
+        <nav aria-label="Serviços" className="mt-3 border-t pt-3">
+          {quickSearchOptions.map((option) => (
+            <SheetClose key={option.title} asChild>
+              <Link href={getQuickSearchHref(option)} className={ITEM_CLASS}>
+                {option.title}
+              </Link>
+            </SheetClose>
+          ))}
+        </nav>
+
+        {data?.user && (
+          <div className="mt-3 border-t pt-3">
+            <button
+              type="button"
+              className={ITEM_CLASS}
+              onClick={() => signOut()}
+            >
+              <LogOutIcon size={20} strokeWidth={1.5} />
+              Sair da conta
+            </button>
+          </div>
+        )}
+      </SheetBody>
     </SheetContent>
   )
 }

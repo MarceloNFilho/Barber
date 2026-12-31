@@ -1,24 +1,24 @@
 "use client"
 
 import { Prisma } from "@prisma/client"
-import { Avatar, AvatarImage } from "./ui/avatar"
-import { Badge } from "./ui/badge"
-import { Card, CardContent } from "./ui/card"
-import { format, isFuture } from "date-fns"
-import { ptBR } from "date-fns/locale"
+import { isFuture } from "date-fns"
+import { ChevronRight } from "lucide-react"
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "./ui/sheet"
-import Image from "next/image"
-import { currencyFormatter } from "../_helpers/currency-formatter"
+  ComponentPropsWithoutRef,
+  forwardRef,
+  MouseEvent,
+  useRef,
+  useState,
+} from "react"
+import { toast } from "sonner"
+import { deleteBooking } from "../_actions/delete-booking"
+import { downloadCalendarFile } from "../_helpers/calendar-file"
+import { cn } from "../_lib/utils"
+import { useBooking } from "../_providers/booking"
+import { BookingTicket } from "./booking-ticket"
+import { BookingSummary } from "./booking-summary"
+import { LocalDate } from "./local-date"
 import { PhoneItem } from "./phone-item"
-import { Button } from "./ui/button"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,165 +30,271 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "./ui/alert-dialog"
-import { deleteBooking } from "../_actions/delete-booking"
-import { toast } from "sonner"
-import { useState } from "react"
-import { BookingSummary } from "./booking-summary"
+import { Badge } from "./ui/badge"
+import { Button, buttonVariants } from "./ui/button"
+import {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./ui/sheet"
 
-interface BookingItemProps {
-  booking: Prisma.BookingGetPayload<{
-    include: {
-      service: {
-        include: {
-          barbershop: true
-        }
+type BookingWithService = Prisma.BookingGetPayload<{
+  include: {
+    service: {
+      include: {
+        barbershop: true
       }
     }
-  }>
+  }
+}>
+
+interface BookingItemProps {
+  booking: BookingWithService
+  /**
+   * "next" é a placa de bronze do próximo horário; use uma por tela.
+   * "button" é só o botão, para quando a tela já mostra o horário.
+   */
+  variant?: "next" | "row" | "button"
 }
 
-export function BookingItem({ booking }: BookingItemProps) {
+interface BookingButtonProps extends ComponentPropsWithoutRef<"button"> {
+  booking: BookingWithService
+}
+
+const NextBookingButton = forwardRef<HTMLButtonElement, BookingButtonProps>(
+  ({ booking, ...props }, ref) => (
+    <button
+      ref={ref}
+      type="button"
+      className="group block w-full rounded-lg"
+      {...props}
+    >
+      <BookingTicket
+        date={booking.date}
+        service={booking.service}
+        barbershop={booking.service.barbershop}
+        action={
+          <span className="flex items-center gap-1">
+            Ver detalhes
+            <ChevronRight
+              size={20}
+              strokeWidth={1.75}
+              className="transition-transform group-hover:translate-x-0.5"
+            />
+          </span>
+        }
+      />
+    </button>
+  ),
+)
+NextBookingButton.displayName = "NextBookingButton"
+
+const BookingRowButton = forwardRef<
+  HTMLButtonElement,
+  BookingButtonProps & { isConfirmed: boolean }
+>(({ booking, isConfirmed, ...props }, ref) => (
+  <button
+    ref={ref}
+    id={`reserva-${booking.id}`}
+    type="button"
+    className="group flex w-full items-center gap-5 rounded-md py-4 text-left"
+    {...props}
+  >
+    <span
+      className={cn(
+        "flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-md bg-secondary transition-colors group-hover:bg-accent",
+        !isConfirmed && "text-muted-foreground",
+      )}
+    >
+      <span className="type-numeral text-2xl">
+        <LocalDate value={booking.date} format="day" />
+      </span>
+      <span className="mt-1 text-[0.8125rem] leading-none">
+        <LocalDate value={booking.date} format="month" />
+      </span>
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className="type-item block">{booking.service.name}</span>
+      <span className="mt-0.5 block text-[0.9375rem] leading-snug text-muted-foreground">
+        {booking.service.barbershop.name}
+      </span>
+    </span>
+    <span
+      className={cn(
+        "type-item tabular-nums",
+        !isConfirmed && "text-muted-foreground",
+      )}
+    >
+      <LocalDate value={booking.date} format="time" />
+    </span>
+    <ChevronRight
+      size={20}
+      strokeWidth={1.5}
+      className="text-muted-foreground transition-transform group-hover:translate-x-0.5"
+    />
+  </button>
+))
+BookingRowButton.displayName = "BookingRowButton"
+
+export function BookingItem({ booking, variant = "row" }: BookingItemProps) {
   const [isSheetOpen, setIsSheetOpen] = useState(false)
+  const [isAlertOpen, setIsAlertOpen] = useState(false)
+  const [isCancelling, setIsCancelling] = useState(false)
+  const { startBooking } = useBooking()
+  const shouldBookAgain = useRef(false)
   const {
     service: { barbershop },
   } = booking
   const isConfirmed = isFuture(booking.date)
 
-  async function handleCancelBooking() {
+  function handleBookAgainClick() {
+    shouldBookAgain.current = true
+    setIsSheetOpen(false)
+  }
+
+  // Só abre a janela de reserva depois que esta fechar e devolver o foco.
+  function handleCloseAutoFocus() {
+    if (!shouldBookAgain.current) return
+    shouldBookAgain.current = false
+    const { id, name, price } = booking.service
+    setTimeout(() =>
+      startBooking({
+        service: { id, name, price: String(price) },
+        barbershop: {
+          id: barbershop.id,
+          name: barbershop.name,
+          address: barbershop.address,
+        },
+      }),
+    )
+  }
+
+  async function handleCancelBooking(event: MouseEvent) {
+    // Mantém a pergunta aberta até o servidor responder.
+    event.preventDefault()
+    setIsCancelling(true)
     try {
       await deleteBooking(booking.id)
+      setIsAlertOpen(false)
       setIsSheetOpen(false)
-      toast.success("Reserva cancelada com sucesso!")
+      toast.success("Reserva cancelada")
     } catch (error) {
       console.error(error)
-      toast.error("Erro ao cancelar reserva. Tente novamente.")
+      toast.error("Não foi possível cancelar. Tente novamente.")
+    } finally {
+      setIsCancelling(false)
     }
   }
 
-  function handleSheetOpenChange(isOpen: boolean) {
-    setIsSheetOpen(isOpen)
-  }
-
   return (
-    <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
+    <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
       <SheetTrigger asChild>
-        <div className="min-w-full lg:max-w-[380px]">
-          <Card className="cursor-pointer">
-            <CardContent className="flex justify-between p-0">
-              <div className="flex flex-col gap-2 py-5 pl-5">
-                <Badge
-                  className="w-fit"
-                  variant={isConfirmed ? "default" : "secondary"}
-                >
-                  {isConfirmed ? "Confirmado" : "Finalizado"}
-                </Badge>
-                <h3>{booking.service.name}</h3>
-
-                <div className="flex items-center gap-2">
-                  <Avatar className="h-6 w-6">
-                    <AvatarImage src={barbershop.imageUrl} />
-                  </Avatar>
-                  <p>{barbershop.name}</p>
-                </div>
-              </div>
-
-              <div className="flex w-[106px] flex-col items-center justify-center gap-2 border-l-2 px-5">
-                <p className="text-sm capitalize">
-                  {format(booking.date, "MMMM", { locale: ptBR })}
-                </p>
-                <p className="text-2xl">{format(booking.date, "dd")}</p>
-                <p className="text-sm">{format(booking.date, "HH:mm")}</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        {variant === "next" ? (
+          <NextBookingButton booking={booking} />
+        ) : variant === "button" ? (
+          <Button size="lg">Ver detalhes</Button>
+        ) : (
+          <BookingRowButton booking={booking} isConfirmed={isConfirmed} />
+        )}
       </SheetTrigger>
 
-      <SheetContent className="w-[85%]">
-        <SheetHeader className="w-full">
-          <SheetTitle className="text-start">Informações da Reserva</SheetTitle>
+      <SheetContent onCloseAutoFocus={handleCloseAutoFocus}>
+        <SheetHeader>
+          <SheetTitle>Detalhes da reserva</SheetTitle>
+          <SheetDescription className="sr-only">
+            {booking.service.name} em {barbershop.name}
+          </SheetDescription>
         </SheetHeader>
 
-        <div className="relative mt-6 flex h-[180px] w-full items-end">
-          <Image
-            alt={`Mapa da barbearia ${booking.service.barbershop.name}`}
-            src="/map.png"
-            fill
-            className="rounded-xl object-cover"
-          />
-
-          <Card className="z-50 mx-5 mb-3 w-full rounded-xl">
-            <CardContent className="flex items-center gap-3 px-5 py-3">
-              <Avatar>
-                <AvatarImage src={barbershop.imageUrl} />
-              </Avatar>
-              <div>
-                <h3 className="font-bold">{barbershop.name}</h3>
-                <p className="text-xs">{barbershop.address}</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="mb-3 mt-6">
-          <Badge
-            className="w-fit"
-            variant={isConfirmed ? "default" : "secondary"}
-          >
+        <SheetBody>
+          <Badge variant={isConfirmed ? "default" : "secondary"}>
             {isConfirmed ? "Confirmado" : "Finalizado"}
           </Badge>
-        </div>
 
-        <BookingSummary
-          barbershop={barbershop}
-          service={booking.service}
-          selectedDate={booking.date}
-        />
-
-        <div className="mt-6 space-y-3">
-          {barbershop.phones.map((phone, index) => {
-            return <PhoneItem key={index} phone={phone} />
-          })}
-        </div>
-
-        <SheetFooter className="mt-6">
-          <div className="flex w-full items-center gap-3">
-            <SheetClose asChild>
-              <Button variant="outline" className="w-full">
-                Voltar
-              </Button>
-            </SheetClose>
-            {isConfirmed && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive" className="w-full">
-                    Cancelar Reserva
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent className="w-[85%] rounded-xl">
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      Você quer cancelar sua reserva?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Tem certeza que deseja cancelar esse agendamento?
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter className="flex w-full flex-row items-center gap-3">
-                    <AlertDialogCancel className="m-0 w-full">
-                      Cancel
-                    </AlertDialogCancel>
-                    <AlertDialogAction
-                      className="w-full bg-destructive hover:bg-destructive/90"
-                      onClick={handleCancelBooking}
-                    >
-                      Confirmar
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
+          <div className="mt-3">
+            <BookingSummary
+              barbershop={barbershop}
+              service={booking.service}
+              selectedDate={booking.date}
+            />
           </div>
+
+          {isConfirmed && (
+            <Button
+              variant="outline"
+              className="mt-4 w-full"
+              onClick={() =>
+                downloadCalendarFile({
+                  service: booking.service,
+                  barbershop,
+                  date: new Date(booking.date),
+                })
+              }
+            >
+              Salvar no meu calendário
+            </Button>
+          )}
+
+          <h3 className="type-item mb-2 mt-8">Contato</h3>
+          {barbershop.phones.map((phone, index) => (
+            <PhoneItem key={index} phone={phone} />
+          ))}
+        </SheetBody>
+
+        <SheetFooter className="flex gap-3">
+          <SheetClose asChild>
+            <Button variant="outline" size="lg" className="flex-1">
+              Voltar
+            </Button>
+          </SheetClose>
+          {!isConfirmed && (
+            <Button size="lg" className="flex-1" onClick={handleBookAgainClick}>
+              Reservar de novo
+            </Button>
+          )}
+          {isConfirmed && (
+            <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  className="flex-1 text-destructive"
+                >
+                  Cancelar reserva
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Cancelar esta reserva?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    O horário volta a ficar livre para outros clientes. Isso não
+                    pode ser desfeito.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel className="px-3" disabled={isCancelling}>
+                    Manter reserva
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    className={cn(
+                      buttonVariants({ variant: "destructive" }),
+                      "px-3",
+                    )}
+                    onClick={handleCancelBooking}
+                    disabled={isCancelling}
+                  >
+                    {isCancelling ? "Cancelando..." : "Cancelar reserva"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
         </SheetFooter>
       </SheetContent>
     </Sheet>
