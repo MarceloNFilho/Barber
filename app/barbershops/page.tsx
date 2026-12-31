@@ -10,23 +10,22 @@ import { getExplorerBarbershops } from "../_data/get-explorer-barbershops"
 export const metadata: Metadata = { title: "Barbearias" }
 
 interface BarberShopsPageProps {
-  searchParams: {
-    title?: string
-  }
+  searchParams: Promise<{ title?: string }>
 }
 
 export default async function BarberShopsPage({
-  searchParams: { title },
+  searchParams,
 }: BarberShopsPageProps) {
+  const { title } = await searchParams
   const barbershops = await getExplorerBarbershops(title)
   const heading = (
-    <h1 className="type-title min-w-0 break-words">
+    <h1 className="type-title min-w-0 wrap-break-word">
       {title ? `“${title}”` : "Barbearias"}
     </h1>
   )
 
   return (
-    <div className="page pb-16 pt-6 lg:pb-24 lg:pt-12">
+    <div className="page pt-6 pb-16 lg:pt-12 lg:pb-24">
       <div className="mb-8 lg:hidden">
         <Suspense>
           <Search />

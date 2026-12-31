@@ -4,7 +4,7 @@ import { buttonVariants } from "./_components/ui/button"
 
 export default function NotFound() {
   return (
-    <div className="page pb-20 pt-10 lg:pt-16">
+    <div className="page pt-10 pb-20 lg:pt-16">
       <TicketNotice
         mark="404"
         titleAs="h1"

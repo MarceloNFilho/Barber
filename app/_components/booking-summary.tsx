@@ -1,4 +1,4 @@
-import { Barbershop, BarbershopService } from "@prisma/client"
+import type { Barbershop, BarbershopService } from "@/generated/prisma/client"
 import { currencyFormatter } from "../_helpers/currency-formatter"
 import { LocalDate } from "./local-date"
 import { MapLink } from "./map-link"

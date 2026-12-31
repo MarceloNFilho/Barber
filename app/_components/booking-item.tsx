@@ -1,6 +1,6 @@
 "use client"
 
-import { Prisma } from "@prisma/client"
+import type { Prisma } from "@/generated/prisma/client"
 import { isFuture } from "date-fns"
 import { ChevronRight } from "lucide-react"
 import {
@@ -241,7 +241,7 @@ export function BookingItem({ booking, variant = "row" }: BookingItemProps) {
             </Button>
           )}
 
-          <h3 className="type-item mb-2 mt-8">Contato</h3>
+          <h3 className="type-item mt-8 mb-2">Contato</h3>
           {barbershop.phones.map((phone, index) => (
             <PhoneItem key={index} phone={phone} />
           ))}

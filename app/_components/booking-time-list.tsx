@@ -25,7 +25,7 @@ export function BookingTimeList({
   ].filter(({ times }) => times.length > 0)
 
   return (
-    <div className="space-y-5 animate-in fade-in-0">
+    <div className="animate-in space-y-5 fade-in-0">
       {periods.map(({ label, times }) => (
         <div key={label} role="group" aria-label={label}>
           <p className="mb-2 text-sm text-muted-foreground">{label}</p>
@@ -39,7 +39,7 @@ export function BookingTimeList({
                   aria-pressed={isSelected}
                   onClick={() => setSelectedTime(time)}
                   className={cn(
-                    "h-11 rounded-md bg-accent font-medium tabular-nums transition-[background-color,transform] duration-150 hover:bg-input active:scale-[0.97]",
+                    "h-11 rounded-md bg-accent font-medium tabular-nums transition-[background-color,scale] duration-150 hover:bg-input active:scale-[0.97]",
                     isSelected &&
                       "bg-primary text-primary-foreground hover:bg-primary",
                   )}

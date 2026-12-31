@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client"
 import { expect, test } from "@playwright/test"
+import { createPrismaClient } from "../../app/_lib/create-prisma-client"
 import { getTestDatabaseUrl } from "../support/database-url"
 import {
   clearDatabase,
@@ -8,7 +8,7 @@ import {
   createUser,
 } from "../support/fixtures"
 
-const db = new PrismaClient({ datasourceUrl: getTestDatabaseUrl("e2e") })
+const db = createPrismaClient(getTestDatabaseUrl("e2e"))
 const SESSION_TOKEN = "e2e-session"
 
 test.beforeEach(async () => {

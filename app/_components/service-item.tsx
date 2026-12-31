@@ -51,7 +51,7 @@ export function ServiceItem({
       <Button
         id={`reservar-${service.id}`}
         variant={isHighlighted ? "default" : "secondary"}
-        className="![transform:none] after:absolute after:inset-0 group-hover:bg-primary group-hover:text-primary-foreground"
+        className="scale-none! group-hover:bg-primary group-hover:text-primary-foreground after:absolute after:inset-0"
         aria-label={`Reservar ${service.name}`}
         onClick={() =>
           startBooking({

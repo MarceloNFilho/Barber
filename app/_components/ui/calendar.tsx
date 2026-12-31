@@ -61,7 +61,8 @@ function Calendar({
         ),
         table: "w-full border-collapse",
         head_row: "grid grid-cols-7",
-        head_cell: "pb-2 text-[0.8125rem] font-normal text-muted-foreground",
+        head_cell:
+          "p-px pb-2 text-[0.8125rem] font-normal text-muted-foreground",
         row: "grid grid-cols-7",
         cell: "p-0.5",
         day: "relative mx-auto flex h-11 w-full max-w-11 items-center justify-center rounded-md text-base font-medium tabular-nums transition-colors hover:bg-accent",

@@ -7,7 +7,7 @@ const LINK_CLASS =
 export function Footer() {
   return (
     <footer className="border-t">
-      <div className="page pb-8 pt-12 lg:pt-20">
+      <div className="page pt-12 pb-8 lg:pt-20">
         <Logo className="text-[clamp(1.25rem,6.2vw,5.7rem)]" />
         <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 lg:mt-14">
           <nav aria-label="Rodapé" className="flex gap-8">

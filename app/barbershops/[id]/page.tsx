@@ -14,14 +14,12 @@ import { notFound } from "next/navigation"
 import { cache } from "react"
 
 interface BarbershopPageProps {
-  params: {
-    id: string
-  }
-  searchParams: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{
     service?: string
     title?: string
     hora?: string
-  }
+  }>
 }
 
 const getBarbershop = cache((id: string) =>
@@ -38,15 +36,18 @@ const getBarbershop = cache((id: string) =>
 export async function generateMetadata({
   params,
 }: BarbershopPageProps): Promise<Metadata> {
-  const barbershop = await getBarbershop(params.id)
+  const barbershop = await getBarbershop((await params).id)
   return { title: barbershop?.name }
 }
 
 export default async function BarbershopPage({
   params,
-  searchParams: { service: filteredService, title, hora },
+  searchParams,
 }: BarbershopPageProps) {
-  const barbershop = await getBarbershop(params.id)
+  const [{ id }, { service: filteredService, title, hora }] = await Promise.all(
+    [params, searchParams],
+  )
+  const barbershop = await getBarbershop(id)
 
   if (!barbershop) {
     return notFound()
@@ -63,11 +64,11 @@ export default async function BarbershopPage({
   ]
 
   return (
-    <div className="page relative isolate pb-16 pt-2 lg:pb-24 lg:pt-8">
+    <div className="page relative isolate pt-2 pb-16 lg:pt-8 lg:pb-24">
       {/* A luz da própria foto ao fundo: cada barbearia tem o seu clima. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[520px] w-screen -translate-x-1/2 overflow-hidden [mask-image:linear-gradient(black,transparent)]"
+        className="pointer-events-none absolute top-0 left-1/2 -z-10 h-[520px] w-screen -translate-x-1/2 overflow-hidden mask-[linear-gradient(black,transparent)]"
       >
         <Image
           src={barbershop.imageUrl}
@@ -94,7 +95,7 @@ export default async function BarbershopPage({
       </Link>
 
       <div className="mt-2 grid gap-x-16 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
-        <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-secondary max-lg:mb-6 md:max-lg:aspect-[2/1] lg:col-start-2 lg:row-start-1 lg:aspect-[4/3]">
+        <div className="relative aspect-3/2 overflow-hidden rounded-lg bg-secondary max-lg:mb-6 md:max-lg:aspect-2/1 lg:col-start-2 lg:row-start-1 lg:aspect-4/3">
           <Image
             src={barbershop.imageUrl}
             alt={`Foto da ${barbershop.name}`}

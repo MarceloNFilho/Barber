@@ -1,4 +1,4 @@
-import { Barbershop, BarbershopService } from "@prisma/client"
+import type { Barbershop, BarbershopService } from "@/generated/prisma/client"
 import { ReactNode } from "react"
 import { cn } from "../_lib/utils"
 import { Countdown } from "./countdown"
@@ -39,7 +39,7 @@ export function BookingTicket({
       </span>
       <span className="ticket-details">
         <span className="min-w-0 flex-1">
-          <span className="block text-lg font-semibold leading-snug first-letter:uppercase">
+          <span className="block text-lg leading-snug font-semibold first-letter:uppercase">
             <LocalDate value={date} format="relative" />
           </span>
           <span className="mt-1 block leading-snug">

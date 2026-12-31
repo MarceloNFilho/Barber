@@ -12,9 +12,9 @@ const Toaster = (props: ToasterProps) => (
     toastOptions={{
       classNames: {
         toast:
-          "!rounded-lg !border-border !bg-popover !font-[inherit] !text-[0.9375rem] !text-foreground",
-        success: "[&_[data-icon]]:text-success",
-        error: "[&_[data-icon]]:text-destructive",
+          "rounded-lg! border-border! bg-popover! font-[inherit]! text-[0.9375rem]! text-foreground!",
+        success: "**:data-icon:text-success",
+        error: "**:data-icon:text-destructive",
       },
     }}
     {...props}

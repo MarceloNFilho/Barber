@@ -1,4 +1,4 @@
-import { Barbershop } from "@prisma/client"
+import type { Barbershop } from "@/generated/prisma/client"
 import Image from "next/image"
 import Link from "next/link"
 import { currencyFormatter } from "../_helpers/currency-formatter"
@@ -50,7 +50,7 @@ export function BarbershopCard({
 
   return (
     <article className="group relative flex h-full overflow-hidden rounded-lg border bg-card transition-colors duration-200 hover:border-input sm:flex-col">
-      <div className="relative w-28 shrink-0 bg-secondary sm:aspect-[3/2] sm:w-full">
+      <div className="relative w-28 shrink-0 bg-secondary sm:aspect-3/2 sm:w-full">
         <Image
           src={barbershop.imageUrl}
           alt=""
@@ -64,7 +64,7 @@ export function BarbershopCard({
         <h3 className="type-item text-lg">
           <Link
             href={getHref()}
-            className="after:absolute after:inset-0 after:rounded-lg focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+            className="after:absolute after:inset-0 after:rounded-lg focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
           >
             {barbershop.name}
           </Link>
@@ -75,7 +75,7 @@ export function BarbershopCard({
         {price !== undefined && (
           <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">
             {service ? service.name : "A partir de"}{" "}
-            <span className="whitespace-nowrap font-semibold tabular-nums text-foreground">
+            <span className="font-semibold whitespace-nowrap text-foreground tabular-nums">
               {currencyFormatter(price)}
             </span>
           </p>

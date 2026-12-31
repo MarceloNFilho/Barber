@@ -37,7 +37,7 @@ export function Search() {
   const listId = useId()
   const [suggestions, setSuggestions] = useState<Suggestions>([])
   const [activeIndex, setActiveIndex] = useState(-1)
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>()
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const latestQuery = useRef("")
   const isOpen = suggestions.length > 0
 
@@ -142,7 +142,7 @@ export function Search() {
                   size="icon"
                   variant="ghost"
                   aria-label="Buscar"
-                  className="absolute right-0 top-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+                  className="absolute top-0 right-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
                 >
                   <SearchIcon size={18} strokeWidth={1.75} />
                 </Button>
@@ -152,7 +152,7 @@ export function Search() {
                     id={listId}
                     role="listbox"
                     aria-label="Barbearias encontradas"
-                    className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-lg border bg-popover p-1.5 duration-150 animate-in fade-in-0"
+                    className="absolute inset-x-0 top-full z-50 mt-2 animate-in overflow-hidden rounded-lg border bg-popover p-1.5 duration-150 fade-in-0"
                   >
                     {suggestions.map((barbershop, index) => (
                       <li

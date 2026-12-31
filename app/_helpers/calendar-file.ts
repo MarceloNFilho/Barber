@@ -1,4 +1,4 @@
-import { Barbershop, BarbershopService } from "@prisma/client"
+import type { Barbershop, BarbershopService } from "@/generated/prisma/client"
 
 const SLOT_IN_MS = 30 * 60 * 1000
 

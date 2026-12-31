@@ -1,4 +1,4 @@
-import { Barbershop } from "@prisma/client"
+import type { Barbershop } from "@/generated/prisma/client"
 import { PhoneItem } from "./phone-item"
 import { Title } from "./title"
 

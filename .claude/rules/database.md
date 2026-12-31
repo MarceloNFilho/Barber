@@ -1,7 +1,8 @@
 ---
 paths:
   - "prisma/**"
-  - "app/_lib/prisma.ts"
+  - "prisma.config.ts"
+  - "app/_lib/*prisma*.ts"
   - "src/server/db/**"
 ---
 
