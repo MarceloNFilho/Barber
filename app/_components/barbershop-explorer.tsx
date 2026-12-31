@@ -1,6 +1,6 @@
 "use client"
 
-import { Barbershop } from "@prisma/client"
+import type { Barbershop } from "@/generated/prisma/client"
 import { useSearchParams } from "next/navigation"
 import { ReactNode, useEffect, useState } from "react"
 import {

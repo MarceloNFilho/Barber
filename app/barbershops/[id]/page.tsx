@@ -14,14 +14,12 @@ import { notFound } from "next/navigation"
 import { cache } from "react"
 
 interface BarbershopPageProps {
-  params: {
-    id: string
-  }
-  searchParams: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{
     service?: string
     title?: string
     hora?: string
-  }
+  }>
 }
 
 const getBarbershop = cache((id: string) =>
@@ -38,15 +36,19 @@ const getBarbershop = cache((id: string) =>
 export async function generateMetadata({
   params,
 }: BarbershopPageProps): Promise<Metadata> {
-  const barbershop = await getBarbershop(params.id)
+  const barbershop = await getBarbershop((await params).id)
   return { title: barbershop?.name }
 }
 
 export default async function BarbershopPage({
   params,
-  searchParams: { service: filteredService, title, hora },
+  searchParams,
 }: BarbershopPageProps) {
-  const barbershop = await getBarbershop(params.id)
+  const [{ id }, { service: filteredService, title, hora }] = await Promise.all([
+    params,
+    searchParams,
+  ])
+  const barbershop = await getBarbershop(id)
 
   if (!barbershop) {
     return notFound()

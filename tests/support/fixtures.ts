@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client"
+import type { PrismaClient } from "../../generated/prisma/client"
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 

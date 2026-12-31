@@ -1,6 +1,6 @@
 "use client"
 
-import { Prisma } from "@prisma/client"
+import type { Prisma } from "@/generated/prisma/client"
 import { isFuture } from "date-fns"
 import { ChevronRight } from "lucide-react"
 import {

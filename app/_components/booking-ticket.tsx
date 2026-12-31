@@ -1,4 +1,4 @@
-import { Barbershop, BarbershopService } from "@prisma/client"
+import type { Barbershop, BarbershopService } from "@/generated/prisma/client"
 import { ReactNode } from "react"
 import { cn } from "../_lib/utils"
 import { Countdown } from "./countdown"

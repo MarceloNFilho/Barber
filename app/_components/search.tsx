@@ -37,7 +37,7 @@ export function Search() {
   const listId = useId()
   const [suggestions, setSuggestions] = useState<Suggestions>([])
   const [activeIndex, setActiveIndex] = useState(-1)
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>()
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const latestQuery = useRef("")
   const isOpen = suggestions.length > 0
 

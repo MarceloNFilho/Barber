@@ -1,6 +1,6 @@
 "use client"
 
-import { Barbershop, Booking } from "@prisma/client"
+import type { Barbershop, Booking } from "@/generated/prisma/client"
 import { format, isSameMonth } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import Link from "next/link"

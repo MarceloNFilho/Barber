@@ -1,4 +1,4 @@
-import { Barbershop } from "@prisma/client"
+import type { Barbershop } from "@/generated/prisma/client"
 import Image from "next/image"
 import Link from "next/link"
 import { currencyFormatter } from "../_helpers/currency-formatter"
