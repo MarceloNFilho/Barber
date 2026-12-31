@@ -1,7 +1,7 @@
 # Status
 
 **Updated:** 2026-12-31
-**Now:** stage 1 in review. Next: stage 2.
+**Now:** stages 1 and 2 in review. Next: stage 3.
 
 ## Restructuring
 
@@ -9,7 +9,7 @@
 | ----- | ------------------------------------------------------------------------------------------------------------------------- | --------- |
 | 0     | Redesign and functions in São Paulo ([pull request 1](https://github.com/MarceloNFilho/Barber/pull/1))                    | In review |
 | 1     | Rules, architecture, patterns, design system and decisions                                                                | In review |
-| 2     | Tests of what already works, running on GitHub                                                                            | To do     |
+| 2     | Tests of what already works, running on GitHub                                                                            | In review |
 | 3     | Versions: Next.js, React, Tailwind, Prisma                                                                                | To do     |
 | 4     | `src/` by area, strict types, unused code and images removed                                                              | To do     |
 | 5     | Data and speed: cache, fewer round trips, shop time zone, professionals, duration, status, indexes and overlap constraint | To do     |

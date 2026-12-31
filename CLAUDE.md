@@ -55,11 +55,14 @@ Do not trust memory for library APIs: check `node_modules/<package>`.
 
 ## Commands
 
-| Task             | Command            |
-| ---------------- | ------------------ |
-| Development      | `npm run dev`      |
-| Types            | `npx tsc --noEmit` |
-| Lint             | `npm run lint`     |
-| Production build | `npm run build`    |
+| Task                             | Command                    |
+| -------------------------------- | -------------------------- |
+| Development                      | `npm run dev`              |
+| Types and lint                   | `npm run check`            |
+| Rules, no database               | `npm test`                 |
+| Start the test database (Docker) | `npm run test:db`          |
+| Booking and cancelling           | `npm run test:integration` |
+| Main path in the browser         | `npm run test:e2e`         |
+| Production build                 | `npm run build`            |
 
 Never read or search: `node_modules/` (except library docs), `.next/`, `package-lock.json`, `*.tsbuildinfo`.
