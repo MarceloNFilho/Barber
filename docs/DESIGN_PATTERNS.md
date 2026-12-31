@@ -1,0 +1,35 @@
+# Design patterns
+
+A pattern enters when a real need asks for it. **Now**: use it. **Planned**: wait for the trigger, then write an ADR.
+
+## Now
+
+| Pattern                     | Where                                | Why                                            | When not to                      |
+| --------------------------- | ------------------------------------ | ---------------------------------------------- | -------------------------------- |
+| Feature folders             | `src/features/<area>`                | What changes together stays together           | Visual base shared by all        |
+| Pure domain functions       | `bookings/domain`                    | Rules tested without a database                | Code that only passes data along |
+| Service with transaction    | `bookings/server`                    | One owner for each change                      | Simple reads                     |
+| Query returning a view type | `*/server/queries.ts`                | The screen does not depend on the table        | —                                |
+| Validation at the edge      | Zod in actions and routes            | Inside, the data is already trusted            | Between internal functions       |
+| Typed result                | `{ ok, code }` for expected failures | The interface knows every case                 | Bugs and outages: throw          |
+| Constraint as last defence  | Slot uniqueness                      | Two simultaneous requests cannot both win      | —                                |
+| URL as state                | Filters                              | Back button, sharing and no extra store        | Temporary interface state        |
+| Provider                    | `BookingProvider`                    | One booking window opened from anywhere        | State used by one screen         |
+| Compound components         | `Sheet`, `Dialog`                    | Flexible structure with built-in accessibility | Fixed structure: use props       |
+| Variants by table (`cva`)   | `Button`, `Badge`                    | Closed set of looks                            | One-off style                    |
+
+## Planned
+
+| Pattern                       | Trigger                                                        |
+| ----------------------------- | -------------------------------------------------------------- |
+| State machine for bookings    | A booking gains status: confirmed, attended, missed, cancelled |
+| Adapter for external services | First message or payment provider                              |
+| Outbox                        | A reminder or payment must never be lost after a booking       |
+| Role-based permissions        | The shop panel exists                                          |
+| Strategy                      | Second commission or cancellation policy                       |
+
+## Not used
+
+- **Repository over Prisma:** one database and one ORM. Queries already isolate the access.
+- **Global store and TanStack Query:** few screens, with data read on the server (ADR 0005).
+- **Separate backend:** see ADR 0001.
