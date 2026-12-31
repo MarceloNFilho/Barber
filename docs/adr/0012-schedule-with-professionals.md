@@ -1,6 +1,6 @@
 # 0012. Schedule with professionals, duration and status
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-31
 
 ## Context
@@ -13,4 +13,4 @@ In stage 5, prepare the model: professional, service duration, opening hours per
 
 ## Consequences
 
-One migration instead of two, and history of cancellations. Stage 5 becomes larger. If refused, ADR 0008 uses one booking per shop and slot.
+One migration instead of two, and history of cancellations. Stage 5 becomes larger.

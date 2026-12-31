@@ -5,21 +5,21 @@
 
 ## Restructuring
 
-| Stage | What                                                                                                   | State     |
-| ----- | ------------------------------------------------------------------------------------------------------ | --------- |
-| 0     | Redesign and functions in São Paulo ([pull request 1](https://github.com/MarceloNFilho/Barber/pull/1)) | In review |
-| 1     | Rules, architecture, patterns, design system and decisions                                             | In review |
-| 2     | Tests of what already works, running on GitHub                                                         | To do     |
-| 3     | Versions: Next.js, React, Tailwind, Prisma                                                             | To do     |
-| 4     | `src/` by area, strict types, unused code and images removed                                           | To do     |
-| 5     | Data and speed: cache, fewer round trips, shop time zone, indexes, slot constraint                     | To do     |
-| 6     | Better Auth with the current Google accounts                                                           | To do     |
-| 7     | Final review of screens, accessibility and speed against the starting point                            | To do     |
+| Stage | What                                                                                                                      | State     |
+| ----- | ------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 0     | Redesign and functions in São Paulo ([pull request 1](https://github.com/MarceloNFilho/Barber/pull/1))                    | In review |
+| 1     | Rules, architecture, patterns, design system and decisions                                                                | In review |
+| 2     | Tests of what already works, running on GitHub                                                                            | To do     |
+| 3     | Versions: Next.js, React, Tailwind, Prisma                                                                                | To do     |
+| 4     | `src/` by area, strict types, unused code and images removed                                                              | To do     |
+| 5     | Data and speed: cache, fewer round trips, shop time zone, professionals, duration, status, indexes and overlap constraint | To do     |
+| 6     | Better Auth with the current Google accounts                                                                              | To do     |
+| 7     | Final review of screens, accessibility and speed against the starting point                                               | To do     |
 
 ## Waiting for the owner
 
 - Merge of pull request 1, after testing Google sign-in and a physical phone.
-- ADR 0012 and the order in `docs/ROADMAP.md`.
+- The order in `docs/ROADMAP.md`.
 - Before stage 5: access to Neon for a development database.
 - Before stage 6: Google return address and a new secret on Vercel.
 - Content: real "Sobre nós" text, phones and larger photos.

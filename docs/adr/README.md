@@ -13,6 +13,6 @@
 | 0009 | [Tests and quality gates](0009-tests-and-quality-gates.md)                                | Accepted |
 | 0010 | [No comments in code, plain commits](0010-no-comments-clean-commits.md)                   | Accepted |
 | 0011 | [Dark Luxury as the official identity](0011-dark-luxury-identity.md)                      | Accepted |
-| 0012 | [Schedule with professionals, duration and status](0012-schedule-with-professionals.md)   | Proposed |
+| 0012 | [Schedule with professionals, duration and status](0012-schedule-with-professionals.md)   | Accepted |
 
 New ADR: next number, same structure, status Proposed until the owner accepts.

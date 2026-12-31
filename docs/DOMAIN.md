@@ -39,4 +39,4 @@ Rows marked "No" or partial are closed in stage 5 (`docs/STATUS.md`).
 - Cancelling deletes the booking, so there is no history of cancellations.
 - The shop has no screen and receives no notice of a new booking.
 
-ADR 0012 proposes how to remove these limits.
+ADR 0012 decides how these limits are removed.
