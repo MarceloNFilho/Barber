@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { useShopFreeTimes } from "../hooks/use-shop-free-times"
+import type { useServiceFreeTimes } from "../hooks/use-service-free-times"
 import { BookingTimeList } from "./booking-time-list"
 
 const SKELETON_COUNT = 12
 
-interface BookingTimesProps extends ReturnType<typeof useShopFreeTimes> {
+interface BookingTimesProps extends ReturnType<typeof useServiceFreeTimes> {
   selectedTime: string | undefined
   onSelect: (time: string) => void
 }

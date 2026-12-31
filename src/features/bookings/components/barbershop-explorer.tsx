@@ -8,7 +8,6 @@ import {
   QUICK_SEARCH_OPTIONS,
 } from "@/features/barbershops"
 import type { ReactNode } from "react"
-import { getFreeTimes, getOpenDayLabel } from "../domain/time-slots"
 import { useDayAvailability } from "../hooks/use-day-availability"
 import { useExplorerFilters } from "../hooks/use-explorer-filters"
 import { BarbershopCard } from "./barbershop-card"
@@ -34,8 +33,8 @@ export function BarbershopExplorer({
   heading,
 }: BarbershopExplorerProps) {
   const filters = useExplorerFilters()
-  const { day, getShopFreeTimes } = useDayAvailability()
-  const openDay = day instanceof Date ? day : undefined
+  const { status, dayLabel, timeline, openTimes, getShopFreeTimes } =
+    useDayAvailability()
 
   const offers = barbershops.flatMap((barbershop) => {
     const service = filters.service
@@ -47,7 +46,6 @@ export function BarbershopExplorer({
     return [{ barbershop, service, freeTimes: getShopFreeTimes(barbershop.id) }]
   })
 
-  const openTimes = openDay ? getFreeTimes(openDay, []) : []
   const time = openTimes.find((openTime) => openTime === filters.time)
   const results = time
     ? offers.filter(({ freeTimes }) => freeTimes.includes(time))
@@ -73,10 +71,11 @@ export function BarbershopExplorer({
         className="mt-5"
       />
 
-      {day !== "unavailable" && (
+      {status !== "unavailable" && (
         <div className="mt-7">
           <TimeComb
-            dayLabel={openDay && getOpenDayLabel(openDay)}
+            dayLabel={dayLabel}
+            timeline={timeline}
             openTimes={openTimes}
             freeTimes={openTimes.filter((openTime) =>
               offers.some(({ freeTimes }) => freeTimes.includes(openTime)),
@@ -98,7 +97,8 @@ export function BarbershopExplorer({
                 barbershop={barbershop}
                 listParams={filters.listParams}
                 service={service}
-                day={day}
+                dayStatus={status}
+                dayLabel={dayLabel}
                 freeTimes={freeTimes}
                 selectedTime={time}
               />

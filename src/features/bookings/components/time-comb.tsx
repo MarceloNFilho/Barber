@@ -2,13 +2,13 @@
 
 import { cn } from "@/lib/utils"
 import { type KeyboardEvent, useId } from "react"
-import { TIME_LIST } from "../domain/time-slots"
 import { useCombPointer } from "../hooks/use-comb-pointer"
 import { CombTeeth } from "./comb-teeth"
 
 const NO_TIME_LABEL = "Qualquer horário"
 
 interface TimeCombProps {
+  timeline: string[]
   dayLabel: string | undefined
   openTimes: string[]
   freeTimes: string[]
@@ -17,6 +17,7 @@ interface TimeCombProps {
 }
 
 export function TimeComb({
+  timeline,
   dayLabel,
   openTimes,
   freeTimes,
@@ -26,12 +27,12 @@ export function TimeComb({
   const labelId = useId()
   const [firstOpenTime] = openTimes
   const isReady = firstOpenTime !== undefined
-  const firstOpenIndex = isReady ? TIME_LIST.indexOf(firstOpenTime) : 0
-  const selectedIndex = value ? TIME_LIST.indexOf(value) : undefined
+  const firstOpenIndex = isReady ? timeline.indexOf(firstOpenTime) : 0
+  const selectedIndex = value ? timeline.indexOf(value) : undefined
 
   const { hoveredIndex, pointerHandlers } = useCombPointer({
     isEnabled: isReady,
-    length: TIME_LIST.length,
+    length: timeline.length,
     onSelect: select,
   })
 
@@ -41,7 +42,7 @@ export function TimeComb({
       : Math.max(hoveredIndex, firstOpenIndex)
 
   function select(index: number) {
-    onChange(TIME_LIST[Math.max(index, firstOpenIndex)])
+    onChange(timeline[Math.max(index, firstOpenIndex)])
   }
 
   function handleKeyDown(event: KeyboardEvent) {
@@ -91,7 +92,7 @@ export function TimeComb({
         <input
           type="range"
           min={firstOpenIndex}
-          max={TIME_LIST.length - 1}
+          max={timeline.length - 1}
           value={selectedIndex ?? firstOpenIndex}
           disabled={!isReady}
           aria-labelledby={labelId}
@@ -101,6 +102,7 @@ export function TimeComb({
           className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
         />
         <CombTeeth
+          timeline={timeline}
           openTimes={openTimes}
           freeTimes={freeTimes}
           selectedIndex={selectedIndex}

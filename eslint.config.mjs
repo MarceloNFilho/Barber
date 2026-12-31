@@ -55,7 +55,14 @@ export default defineConfig([
     [APP, LAYOUT, FEATURES, SERVER],
     SERVER_FILES,
   ),
-  boundary(SERVER_FILES, [APP, LAYOUT, FEATURE_INTERNALS]),
+  boundary(SERVER_FILES, [
+    APP,
+    LAYOUT,
+    {
+      regex: "^@/features/[^/]+/(?!server/).+",
+      message: "Reach another feature through its index or its server files.",
+    },
+  ]),
   boundary(
     ["src/features/*/domain/**"],
     [

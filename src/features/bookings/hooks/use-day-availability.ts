@@ -1,15 +1,10 @@
-import { endOfDay } from "date-fns"
-import { useCallback, useEffect, useState } from "react"
-import { getBusyDatesByShop } from "../actions"
+import { useEffect, useState } from "react"
+import { fetchDayAvailability } from "../api"
 import { useBooking } from "../components/booking-provider"
-import { getFreeTimes, getNextOpenDay } from "../domain/time-slots"
+import type { DayAvailability } from "../domain/availability"
+import { USUAL_TIMES } from "../domain/time-slots"
 
-interface DayAvailability {
-  day: Date
-  busyByShop: Record<string, Date[]>
-}
-
-export type LoadedDay = Date | "loading" | "unavailable"
+export type DayStatus = "loading" | "unavailable" | "ready"
 
 export function useDayAvailability() {
   const { bookingCount } = useBooking()
@@ -18,34 +13,29 @@ export function useDayAvailability() {
   >("loading")
 
   useEffect(() => {
-    let isCurrent = true
-    const day = getNextOpenDay()
+    const controller = new AbortController()
 
-    getBusyDatesByShop({ from: day, to: endOfDay(day) })
-      .then((busyByShop) => {
-        if (isCurrent) setAvailability({ day, busyByShop })
-      })
+    fetchDayAvailability(controller.signal)
+      .then(setAvailability)
       .catch((error) => {
+        if (controller.signal.aborted) return
         console.error(error)
-        if (isCurrent) setAvailability("unavailable")
+        setAvailability("unavailable")
       })
 
-    return () => {
-      isCurrent = false
-    }
+    return () => controller.abort()
   }, [bookingCount])
 
-  const getShopFreeTimes = useCallback(
-    (barbershopId: string) => {
-      if (typeof availability === "string") return []
-      const { day, busyByShop } = availability
-      return getFreeTimes(day, busyByShop[barbershopId] ?? [])
-    },
-    [availability],
-  )
+  const loaded = typeof availability === "string" ? undefined : availability
+  const status: DayStatus =
+    typeof availability === "string" ? availability : "ready"
 
-  const day: LoadedDay =
-    typeof availability === "string" ? availability : availability.day
-
-  return { day, getShopFreeTimes }
+  return {
+    status,
+    dayLabel: loaded?.dayLabel,
+    timeline: loaded?.timeline ?? USUAL_TIMES,
+    openTimes: loaded?.openTimes ?? [],
+    getShopFreeTimes: (barbershopId: string) =>
+      loaded?.freeTimesByShop[barbershopId] ?? [],
+  }
 }

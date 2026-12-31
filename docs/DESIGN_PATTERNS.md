@@ -8,7 +8,7 @@ A pattern enters when a real need asks for it. **Now**: use it. **Planned**: wai
 | --------------------------- | ------------------------------------ | ---------------------------------------------- | -------------------------------- |
 | Feature folders             | `src/features/<area>`                | What changes together stays together           | Visual base shared by all        |
 | Pure domain functions       | `bookings/domain`                    | Rules tested without a database                | Code that only passes data along |
-| Service with transaction    | `bookings/server`                    | One owner for each change                      | Simple reads                     |
+| Service                     | `bookings/server`                    | One owner for each change                      | Simple reads                     |
 | Query returning a view type | `*/server/queries.ts`                | The screen does not depend on the table        | —                                |
 | Validation at the edge      | Zod in actions and routes            | Inside, the data is already trusted            | Between internal functions       |
 | Typed result                | `{ ok, code }` for expected failures | The interface knows every case                 | Bugs and outages: throw          |
@@ -30,14 +30,16 @@ A pattern enters when a real need asks for it. **Now**: use it. **Planned**: wai
 
 ## Details worth knowing
 
-| Where                          | Detail                                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `bookings/server/service.ts`   | `FOR UPDATE` on the shop makes simultaneous requests wait their turn, so only one takes the slot                    |
-| `use-shop-free-times`          | The answer keeps the key of its request; an answer for a day the client already left is never shown                 |
-| `booking-provider`             | Focus returns to the element that opened the window, or to the one with the same `id` when the list was drawn again |
-| `booking-window`               | Exists only with a session, so the choice made before signing in is read once and then forgotten                    |
-| `booking-item`                 | "Reservar de novo" opens the next window only after the first one closes, so the two never compete for the focus    |
-| `tests/support/server-only.ts` | Empty stand-in: outside Next.js the real package always throws                                                      |
+| Where                          | Detail                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `bookings/server/service.ts`   | `skipDuplicates` lets the database constraint refuse the overlap in one statement; no row written means the slot was taken |
+| `availability-preload`         | The browser asks for the free times together with the page, and the screen reuses that answer                              |
+| `lib/shop-time.ts`             | Days travel as `2027-01-15` and become a date only with a time in São Paulo; the calendar uses device dates only to draw   |
+| `use-service-free-times`       | The answer keeps the key of its request; an answer for a day the client already left is never shown                        |
+| `booking-provider`             | Focus returns to the element that opened the window, or to the one with the same `id` when the list was drawn again        |
+| `booking-window`               | Exists only with a session, so the choice made before signing in is read once and then forgotten                           |
+| `booking-item`                 | "Reservar de novo" opens the next window only after the first one closes, so the two never compete for the focus           |
+| `tests/support/server-only.ts` | Empty stand-in: outside Next.js the real package always throws                                                             |
 
 ## Not used
 

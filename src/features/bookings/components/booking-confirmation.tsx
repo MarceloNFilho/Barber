@@ -15,12 +15,14 @@ import { DownloadCalendarButton } from "./download-calendar-button"
 interface BookingConfirmationProps {
   request: BookingRequest
   date: Date
+  endsAt: Date
   onClose: () => void
 }
 
 export function BookingConfirmation({
   request: { service, barbershop },
   date,
+  endsAt,
   onClose,
 }: BookingConfirmationProps) {
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -66,7 +68,7 @@ export function BookingConfirmation({
         <DownloadCalendarButton
           size="lg"
           className="w-full"
-          event={{ id: service.id, service, barbershop, date }}
+          event={{ id: service.id, service, barbershop, date, endsAt }}
         />
       </SheetFooter>
     </>

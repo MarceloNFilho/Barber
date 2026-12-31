@@ -1,0 +1,10 @@
+import { getDayAvailability } from "@/features/bookings/server/availability"
+import { NextResponse } from "next/server"
+
+export const dynamic = "force-dynamic"
+
+export async function GET() {
+  return NextResponse.json(await getDayAvailability(), {
+    headers: { "Cache-Control": "no-store" },
+  })
+}

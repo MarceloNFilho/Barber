@@ -16,8 +16,14 @@ import { cn } from "@/lib/utils"
 import { type MouseEvent, useState } from "react"
 import { toast } from "sonner"
 import { cancelBooking } from "../actions"
+import type { CancelBookingError } from "../domain/types"
 
 const FAILURE_MESSAGE = "Não foi possível cancelar. Tente novamente."
+
+const ERROR_MESSAGES: Record<CancelBookingError, string> = {
+  "not-found": "Essa reserva não está mais ativa.",
+  "too-late": "O horário já chegou, então não dá mais para cancelar.",
+}
 
 interface CancelBookingButtonProps {
   bookingId: string
@@ -35,9 +41,9 @@ export function CancelBookingButton({
     event.preventDefault()
     setIsCancelling(true)
     try {
-      const { ok } = await cancelBooking(bookingId)
-      if (!ok) {
-        toast.error(FAILURE_MESSAGE)
+      const result = await cancelBooking(bookingId)
+      if (!result.ok) {
+        toast.error(ERROR_MESSAGES[result.code])
         return
       }
       setIsOpen(false)

@@ -4,6 +4,7 @@ generator client {
   moduleFormat           = "esm"
   generatedFileExtension = "ts"
   importFileExtension    = "ts"
+  previewFeatures        = ["relationJoins"]
 }
 
 datasource db {
@@ -27,6 +28,7 @@ model Account {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId])
   @@map("accounts")
 }
 
@@ -37,6 +39,7 @@ model Session {
   expires      DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("sessions")
 }
 
@@ -63,35 +66,75 @@ model VerificationToken {
 }
 
 model Barbershop {
-  id          String              @id @default(uuid())
-  name        String
-  address     String
-  phones      String[]
-  description String
-  imageUrl    String
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-  services    BarbershopService[]
+  id            String              @id @default(uuid())
+  name          String
+  address       String
+  phones        String[]
+  description   String
+  imageUrl      String
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  services      BarbershopService[]
+  professionals Professional[]
+  openingHours  OpeningHours[]
+}
+
+model OpeningHours {
+  barbershopId    String
+  barbershop      Barbershop @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+  weekday         Int        @db.SmallInt
+  opensAtMinutes  Int        @db.SmallInt
+  closesAtMinutes Int        @db.SmallInt
+
+  @@id([barbershopId, weekday])
+}
+
+model Professional {
+  id           String     @id @default(uuid())
+  name         String
+  barbershopId String
+  barbershop   Barbershop @relation(fields: [barbershopId], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  bookings     Booking[]
+
+  @@index([barbershopId])
 }
 
 model BarbershopService {
-  id           String     @id @default(uuid())
-  name         String
-  description  String
-  imageUrl     String
-  price        Decimal    @db.Decimal(10, 2)
-  barbershopId String
-  barbershop   Barbershop @relation(fields: [barbershopId], references: [id])
-  bookings     Booking[]
+  id                String     @id @default(uuid())
+  name              String
+  description       String
+  imageUrl          String
+  price             Decimal    @db.Decimal(10, 2)
+  durationInMinutes Int        @default(30) @db.SmallInt
+  barbershopId      String
+  barbershop        Barbershop @relation(fields: [barbershopId], references: [id])
+  bookings          Booking[]
+
+  @@index([barbershopId])
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
 }
 
 model Booking {
-  id        String            @id @default(uuid())
-  userId    String
-  user      User              @relation(fields: [userId], references: [id])
-  serviceId String
-  service   BarbershopService @relation(fields: [serviceId], references: [id])
-  date      DateTime
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  id             String            @id @default(uuid())
+  userId         String
+  user           User              @relation(fields: [userId], references: [id])
+  serviceId      String
+  service        BarbershopService @relation(fields: [serviceId], references: [id])
+  professionalId String
+  professional   Professional      @relation(fields: [professionalId], references: [id])
+  startsAt       DateTime          @map("date")
+  endsAt         DateTime
+  status         BookingStatus     @default(CONFIRMED)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([userId, startsAt])
+  @@index([serviceId])
+  @@index([startsAt])
 }

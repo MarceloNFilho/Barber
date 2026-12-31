@@ -2,7 +2,7 @@ import type { Barbershop, Service } from "@/features/barbershops"
 import { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { Countdown } from "./countdown"
-import { LocalDate } from "@/components/ui/local-date"
+import { ShopDate } from "@/components/ui/shop-date"
 
 interface BookingTicketProps {
   date: Date | string
@@ -31,13 +31,13 @@ export function BookingTicket({
     >
       <span className="ticket-time">
         <span className="type-hour block text-[4rem] lg:text-[5rem]">
-          <LocalDate value={date} format="time" />
+          <ShopDate value={date} format="time" />
         </span>
       </span>
       <span className="ticket-details">
         <span className="min-w-0 flex-1">
           <span className="block text-lg leading-snug font-semibold first-letter:uppercase">
-            <LocalDate value={date} format="relative" />
+            <ShopDate value={date} format="relative" />
           </span>
           <span className="mt-1 block leading-snug">
             {service.name} em {barbershop.name}

@@ -7,15 +7,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { fromCalendarDate, toCalendarDate } from "@/lib/calendar-date"
 import { formatCurrency } from "@/lib/format-currency"
-import { format, isSameDay, isSameMonth } from "date-fns"
+import { formatDate } from "@/lib/format-date"
+import { getShopDay } from "@/lib/shop-time"
 import { ptBR } from "date-fns/locale"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { createBooking } from "../actions"
-import { getNextOpenDay, setTime } from "../domain/time-slots"
+import { toStartDate } from "../domain/time-slots"
 import type { BookingRequest, CreateBookingError } from "../domain/types"
-import { useShopFreeTimes } from "../hooks/use-shop-free-times"
+import { useServiceFreeTimes } from "../hooks/use-service-free-times"
 import { BookingTimes } from "./booking-times"
 
 const ERROR_MESSAGES: Record<CreateBookingError, string> = {
@@ -25,58 +27,72 @@ const ERROR_MESSAGES: Record<CreateBookingError, string> = {
   "slot-taken": "Esse horário acabou de ser reservado. Escolha outro.",
 }
 
+export interface BookedPeriod {
+  startsAt: Date
+  endsAt: Date
+}
+
 interface BookingFormProps {
   request: BookingRequest
-  onBooked: (date: Date) => void
+  onBooked: (period: BookedPeriod) => void
 }
 
 export function BookingForm({
   request: { service, barbershop, time: requestedTime },
   onBooked,
 }: BookingFormProps) {
-  const [day, setDay] = useState(getNextOpenDay)
-  const [month, setMonth] = useState(day)
+  const [chosenDay, setChosenDay] = useState<string>()
+  const [chosenMonth, setChosenMonth] = useState<Date>()
   const [chosenTime, setChosenTime] = useState(requestedTime)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { freeTimes, reload } = useShopFreeTimes(barbershop.id, day)
+  const { freeTimes, reload } = useServiceFreeTimes(service.id, chosenDay)
   const timesRef = useRef<HTMLElement>(null)
   const dayWasChosen = useRef(false)
 
+  const today = getShopDay(new Date())
+  const day =
+    chosenDay ?? (freeTimes.status === "ready" ? freeTimes.day : undefined)
+  const month = chosenMonth ?? toCalendarDate(day ?? today)
+  const isCurrentMonth =
+    fromCalendarDate(month).slice(0, 7) === today.slice(0, 7)
   const selectedTime =
     freeTimes.status === "ready"
       ? freeTimes.times.find((time) => time === chosenTime)
       : undefined
-  const selectedDate = selectedTime ? setTime(day, selectedTime) : undefined
-  const isCurrentMonth = isSameMonth(month, new Date())
+  const startsAt =
+    day && selectedTime ? toStartDate(day, selectedTime) : undefined
 
   useEffect(() => {
     if (freeTimes.status === "ready" && dayWasChosen.current)
       timesRef.current?.scrollIntoView({ block: "nearest" })
   }, [freeTimes.status])
 
-  function handleDaySelect(nextDay: Date | undefined) {
-    if (!nextDay) return
+  function handleDaySelect(date: Date | undefined) {
+    if (!date) return
+    const nextDay = fromCalendarDate(date)
     dayWasChosen.current = true
     setChosenTime(undefined)
-    if (isSameDay(nextDay, day)) reload()
-    else setDay(nextDay)
+    if (nextDay === chosenDay) reload()
+    else setChosenDay(nextDay)
   }
 
   async function handleConfirm() {
-    if (!selectedDate) return
+    if (!day || !selectedTime) return
 
     setIsSubmitting(true)
     try {
       const result = await createBooking({
         serviceId: service.id,
-        date: selectedDate,
+        day,
+        time: selectedTime,
       })
       if (result.ok) {
         toast.dismiss()
-        onBooked(selectedDate)
+        onBooked(result)
         return
       }
       toast.error(ERROR_MESSAGES[result.code])
+      setChosenDay(day)
       setChosenTime(undefined)
       reload()
     } catch (error) {
@@ -98,13 +114,14 @@ export function BookingForm({
         <Calendar
           mode="single"
           month={month}
-          onMonthChange={setMonth}
+          onMonthChange={setChosenMonth}
           showOutsideDays={isCurrentMonth}
           fixedWeeks={isCurrentMonth}
           locale={ptBR}
-          selected={day}
+          selected={day ? toCalendarDate(day) : undefined}
           onSelect={handleDaySelect}
-          fromDate={new Date()}
+          today={toCalendarDate(today)}
+          fromDate={toCalendarDate(today)}
           labels={{
             labelPrevious: () => "Mês anterior",
             labelNext: () => "Próximo mês",
@@ -129,10 +146,8 @@ export function BookingForm({
       <SheetFooter>
         <div className="mb-4 flex items-baseline justify-between gap-4">
           <p aria-live="polite" className="first-letter:uppercase">
-            {selectedDate
-              ? format(selectedDate, "EEEE, d 'de' MMMM 'às' HH:mm", {
-                  locale: ptBR,
-                })
+            {startsAt
+              ? `${formatDate(startsAt, "full")} às ${selectedTime}`
               : "Escolha o horário"}
           </p>
           <p className="type-item shrink-0 tabular-nums">
@@ -143,7 +158,7 @@ export function BookingForm({
           size="lg"
           className="w-full"
           onClick={handleConfirm}
-          disabled={!selectedDate || isSubmitting}
+          disabled={!startsAt || isSubmitting}
         >
           {isSubmitting ? "Reservando..." : "Confirmar reserva"}
         </Button>

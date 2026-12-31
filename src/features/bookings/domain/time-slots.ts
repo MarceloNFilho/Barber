@@ -1,53 +1,112 @@
-import { addDays, isPast, isToday, set, startOfDay } from "date-fns"
+import { addDays, getShopDay, getWeekday, toShopDate } from "@/lib/shop-time"
 
 export const TIME_PARAM = "hora"
 
 const SLOT_IN_MINUTES = 30
-export const SLOT_IN_MS = SLOT_IN_MINUTES * 60 * 1000
+const MINUTE_IN_MS = 60 * 1000
+const TIME_PATTERN = /^([01]\d|2[0-3]):[03]0$/
 
-const FIRST_SLOT_IN_MINUTES = 8 * 60
-const LAST_SLOT_IN_MINUTES = 18 * 60
+export interface OpenPeriod {
+  weekday: number
+  opensAtMinutes: number
+  closesAtMinutes: number
+}
+
+export interface BusyPeriod {
+  professionalId: string
+  startsAt: Date
+  endsAt: Date
+}
+
+interface DayRequest {
+  day: string
+  openingHours: OpenPeriod[]
+  durationInMinutes: number
+}
+
+interface FreeTimesRequest extends DayRequest {
+  professionalIds: string[]
+  busyPeriods: BusyPeriod[]
+  now?: Date
+}
 
 function formatMinutes(minutes: number) {
   const parts = [Math.floor(minutes / 60), minutes % 60]
   return parts.map((part) => String(part).padStart(2, "0")).join(":")
 }
 
-export const TIME_LIST = Array.from(
-  {
-    length:
-      (LAST_SLOT_IN_MINUTES - FIRST_SLOT_IN_MINUTES) / SLOT_IN_MINUTES + 1,
-  },
-  (_, index) => formatMinutes(FIRST_SLOT_IN_MINUTES + index * SLOT_IN_MINUTES),
-)
+function toMinutes(time: string) {
+  const [hours = 0, minutes = 0] = time.split(":").map(Number)
+  return hours * 60 + minutes
+}
+
+function listTimes(opensAt: number, lastStart: number) {
+  const times: string[] = []
+  for (let start = opensAt; start <= lastStart; start += SLOT_IN_MINUTES) {
+    times.push(formatMinutes(start))
+  }
+  return times
+}
+
+export const USUAL_TIMES = listTimes(8 * 60, 18 * 60)
 
 export function parseTime(value: unknown) {
-  return TIME_LIST.find((time) => time === value)
+  return typeof value === "string" && TIME_PATTERN.test(value)
+    ? value
+    : undefined
 }
 
-export function setTime(day: Date, time: string) {
-  const [hours, minutes] = time.split(":").map(Number)
-  return set(day, { hours, minutes, seconds: 0, milliseconds: 0 })
+export const toStartDate = (day: string, time: string) =>
+  toShopDate(day, toMinutes(time))
+
+export const toEndDate = (startsAt: Date, durationInMinutes: number) =>
+  new Date(startsAt.getTime() + durationInMinutes * MINUTE_IN_MS)
+
+export function getDayTimes({
+  day,
+  openingHours,
+  durationInMinutes,
+}: DayRequest) {
+  const weekday = getWeekday(day)
+  return openingHours
+    .filter((period) => period.weekday === weekday)
+    .flatMap(({ opensAtMinutes, closesAtMinutes }) =>
+      listTimes(opensAtMinutes, closesAtMinutes - durationInMinutes),
+    )
 }
 
-export function isSlotStart(date: Date) {
-  return date.getTime() % SLOT_IN_MS === 0
-}
+export function getFreeTimes({
+  professionalIds,
+  busyPeriods,
+  now = new Date(),
+  ...request
+}: FreeTimesRequest) {
+  return getDayTimes(request).filter((time) => {
+    const startsAt = toStartDate(request.day, time)
+    const endsAt = toEndDate(startsAt, request.durationInMinutes)
+    if (startsAt <= now) return false
 
-export function getFreeTimes(day: Date, busyDates: Date[]) {
-  const busy = new Set(busyDates.map((date) => date.getTime()))
-
-  return TIME_LIST.filter((time) => {
-    const date = setTime(day, time)
-    return !isPast(date) && !busy.has(date.getTime())
+    return professionalIds.some(
+      (id) =>
+        !busyPeriods.some(
+          (busy) =>
+            busy.professionalId === id &&
+            busy.startsAt < endsAt &&
+            busy.endsAt > startsAt,
+        ),
+    )
   })
 }
 
-export function getNextOpenDay() {
-  const today = startOfDay(new Date())
-  return getFreeTimes(today, []).length > 0 ? today : addDays(today, 1)
-}
-
-export function getOpenDayLabel(day: Date) {
-  return isToday(day) ? "hoje" : "amanhã"
+export function getNextOpenDay(
+  schedules: Omit<DayRequest, "day">[],
+  now = new Date(),
+) {
+  const today = getShopDay(now)
+  const isOpenToday = schedules.some((schedule) =>
+    getDayTimes({ ...schedule, day: today }).some(
+      (time) => toStartDate(today, time) > now,
+    ),
+  )
+  return isOpenToday ? today : addDays(today, 1)
 }

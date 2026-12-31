@@ -1,4 +1,4 @@
-import { LocalDate } from "@/components/ui/local-date"
+import { ShopDate } from "@/components/ui/shop-date"
 import { cn } from "@/lib/utils"
 import { ChevronRight } from "lucide-react"
 import type { ComponentProps } from "react"
@@ -50,10 +50,10 @@ export function BookingRowTrigger({
         )}
       >
         <span className="type-numeral text-2xl">
-          <LocalDate value={booking.date} format="day" />
+          <ShopDate value={booking.date} format="day" />
         </span>
         <span className="mt-1 text-[0.8125rem] leading-none">
-          <LocalDate value={booking.date} format="month" />
+          <ShopDate value={booking.date} format="month" />
         </span>
       </span>
       <span className="min-w-0 flex-1">
@@ -68,7 +68,7 @@ export function BookingRowTrigger({
           !isConfirmed && "text-muted-foreground",
         )}
       >
-        <LocalDate value={booking.date} format="time" />
+        <ShopDate value={booking.date} format="time" />
       </span>
       <ChevronRight
         size={20}

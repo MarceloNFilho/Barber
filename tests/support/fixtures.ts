@@ -1,12 +1,18 @@
 import type { PrismaClient } from "../../src/generated/prisma/client"
+import { addDays, getShopDay, toShopDate } from "../../src/lib/shop-time"
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
-export async function clearDatabase(db: PrismaClient) {
+export async function clearClients(db: PrismaClient) {
   await db.booking.deleteMany()
+  await db.user.deleteMany()
+}
+
+export async function clearDatabase(db: PrismaClient) {
+  await clearClients(db)
+  await db.professional.deleteMany()
   await db.barbershopService.deleteMany()
   await db.barbershop.deleteMany()
-  await db.user.deleteMany()
 }
 
 export function createShop(
@@ -21,6 +27,14 @@ export function createShop(
       phones: ["(11) 90000-0000"],
       description: "Barbearia de teste",
       imageUrl: "/hero.jpg",
+      professionals: { create: { name: "Equipe" } },
+      openingHours: {
+        create: Array.from({ length: 7 }, (_, weekday) => ({
+          weekday,
+          opensAtMinutes: 8 * 60,
+          closesAtMinutes: 18 * 60 + 30,
+        })),
+      },
       services: {
         create: services.map((service) => ({
           ...service,
@@ -29,7 +43,7 @@ export function createShop(
         })),
       },
     },
-    include: { services: true },
+    include: { services: true, professionals: true },
   })
 }
 
@@ -52,11 +66,11 @@ export function createSession(
 }
 
 export function getSlot(daysAhead: number, hours: number, minutes = 0) {
-  const date = new Date()
-  date.setDate(date.getDate() + daysAhead)
-  date.setHours(hours, minutes, 0, 0)
-  return date
+  return toShopDate(getDay(daysAhead), hours * 60 + minutes)
 }
+
+export const getDay = (daysAhead: number) =>
+  addDays(getShopDay(new Date()), daysAhead)
 
 export function getService<Service extends { name: string }>(
   shop: { services: Service[] },

@@ -1,84 +1,47 @@
 import "server-only"
 
-import { db } from "@/server/db"
-import { cache } from "react"
 import type {
   BarbershopDetails,
   BarbershopOffer,
   BarbershopSuggestion,
 } from "../domain/types"
+import { getCatalog } from "./catalog"
 
 const MAX_SUGGESTIONS = 5
 
-const nameContains = (term: string) => ({
-  name: { contains: term, mode: "insensitive" as const },
-})
+const toSearchable = (text: string) => text.toLocaleLowerCase("pt-BR")
+
+async function findByName(term: string) {
+  const searchable = toSearchable(term)
+  const catalog = await getCatalog()
+  return catalog.filter(({ name }) => toSearchable(name).includes(searchable))
+}
 
 export async function listBarbershopOffers(
-  title?: string,
+  title = "",
 ): Promise<BarbershopOffer[]> {
-  const barbershops = await db.barbershop.findMany({
-    where: title ? nameContains(title) : {},
-    orderBy: { name: "asc" },
-    select: {
-      id: true,
-      name: true,
-      address: true,
-      imageUrl: true,
-      services: { select: { name: true, price: true } },
-    },
-  })
-
-  return barbershops.map((barbershop) => ({
-    ...barbershop,
-    services: barbershop.services.map(({ name, price }) => ({
-      name,
-      price: price.toNumber(),
-    })),
+  const barbershops = await findByName(title)
+  return barbershops.map(({ id, name, address, imageUrl, services }) => ({
+    id,
+    name,
+    address,
+    imageUrl,
+    services: services.map(({ name, price }) => ({ name, price })),
   }))
 }
 
-export const getBarbershop = cache(
-  async (id: string): Promise<BarbershopDetails | null> => {
-    const barbershop = await db.barbershop.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        name: true,
-        address: true,
-        imageUrl: true,
-        description: true,
-        phones: true,
-        services: {
-          select: {
-            id: true,
-            name: true,
-            description: true,
-            imageUrl: true,
-            price: true,
-          },
-        },
-      },
-    })
-    if (!barbershop) return null
+export async function getBarbershop(
+  id: string,
+): Promise<BarbershopDetails | null> {
+  const catalog = await getCatalog()
+  return catalog.find((barbershop) => barbershop.id === id) ?? null
+}
 
-    return {
-      ...barbershop,
-      services: barbershop.services.map((service) => ({
-        ...service,
-        price: service.price.toNumber(),
-      })),
-    }
-  },
-)
-
-export function findBarbershopSuggestions(
+export async function findBarbershopSuggestions(
   term: string,
 ): Promise<BarbershopSuggestion[]> {
-  return db.barbershop.findMany({
-    where: nameContains(term),
-    select: { id: true, name: true, address: true, imageUrl: true },
-    orderBy: { name: "asc" },
-    take: MAX_SUGGESTIONS,
-  })
+  const barbershops = await findByName(term)
+  return barbershops
+    .slice(0, MAX_SUGGESTIONS)
+    .map(({ id, name, address, imageUrl }) => ({ id, name, address, imageUrl }))
 }

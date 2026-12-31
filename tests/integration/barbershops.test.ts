@@ -1,8 +1,12 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import { searchBarbershops } from "@/features/barbershops/actions"
 import { listBarbershopOffers } from "@/features/barbershops/server/queries"
 import { db } from "@/server/db"
 import { clearDatabase, createShop } from "../support/fixtures"
+
+vi.mock("next/cache", () => ({
+  unstable_cache: (read: unknown) => read,
+}))
 
 beforeEach(async () => {
   await clearDatabase(db)

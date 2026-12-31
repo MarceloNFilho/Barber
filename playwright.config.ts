@@ -22,11 +22,15 @@ export default defineConfig({
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
     {
       name: "mobile",
-      use: { viewport: { width: 390, height: 844 }, hasTouch: true },
+      use: {
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        timezoneId: "America/Manaus",
+      },
     },
   ],
   webServer: {
-    command: `npx next start -p ${PORT}`,
+    command: `rm -rf .next/cache/fetch-cache && npx next start -p ${PORT}`,
     url: `${baseURL}/api/auth/session`,
     reuseExistingServer: false,
     env: {

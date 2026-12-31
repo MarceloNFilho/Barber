@@ -1,10 +1,9 @@
-import { SLOT_IN_MS } from "./time-slots"
-
 export interface CalendarEvent {
   id: string
   service: { name: string }
   barbershop: { name: string; address: string }
   date: Date
+  endsAt: Date
 }
 
 const toIcsDate = (date: Date) =>
@@ -16,6 +15,7 @@ export function buildCalendarFile({
   service,
   barbershop,
   date,
+  endsAt,
 }: CalendarEvent) {
   const start = toIcsDate(date)
 
@@ -27,7 +27,7 @@ export function buildCalendarFile({
     `UID:${start}-${id}@lozzato-barbershop`,
     `DTSTAMP:${toIcsDate(new Date())}`,
     `DTSTART:${start}`,
-    `DTEND:${toIcsDate(new Date(date.getTime() + SLOT_IN_MS))}`,
+    `DTEND:${toIcsDate(endsAt)}`,
     `SUMMARY:${escapeText(`${service.name} na ${barbershop.name}`)}`,
     `LOCATION:${escapeText(barbershop.address)}`,
     "END:VEVENT",

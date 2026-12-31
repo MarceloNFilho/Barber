@@ -9,6 +9,7 @@ export interface BookingRequest {
 export interface Booking {
   id: string
   date: Date
+  endsAt: Date
   service: Service
   barbershop: Barbershop & { phones: string[] }
 }
@@ -17,7 +18,10 @@ export type CreateBookingError =
   "invalid-slot" | "past-slot" | "service-not-found" | "slot-taken"
 
 export type CreateBookingResult =
-  { ok: true } | { ok: false; code: CreateBookingError }
+  | { ok: true; startsAt: Date; endsAt: Date }
+  | { ok: false; code: CreateBookingError }
+
+export type CancelBookingError = "not-found" | "too-late"
 
 export type CancelBookingResult =
-  { ok: true } | { ok: false; code: "not-found" }
+  { ok: true } | { ok: false; code: CancelBookingError }

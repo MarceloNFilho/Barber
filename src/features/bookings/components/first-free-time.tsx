@@ -1,19 +1,17 @@
 "use client"
 
-import { getOpenDayLabel } from "../domain/time-slots"
 import { useDayAvailability } from "../hooks/use-day-availability"
 
 export function FirstFreeTime({ barbershopId }: { barbershopId: string }) {
-  const { day, getShopFreeTimes } = useDayAvailability()
+  const { status, dayLabel, getShopFreeTimes } = useDayAvailability()
 
-  if (day === "loading") {
+  if (status === "loading") {
     return (
       <span className="block h-5 w-32 rounded-md bg-secondary motion-safe:animate-pulse" />
     )
   }
-  if (day === "unavailable") return null
+  if (status === "unavailable") return null
 
-  const dayLabel = getOpenDayLabel(day)
   const [time] = getShopFreeTimes(barbershopId)
   if (!time) return <>Sem horários {dayLabel}</>
 

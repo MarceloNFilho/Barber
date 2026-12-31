@@ -1,4 +1,4 @@
-import { LocalDate } from "@/components/ui/local-date"
+import { ShopDate } from "@/components/ui/shop-date"
 import { type Booking, BookingItem, Countdown } from "@/features/bookings"
 import Link from "next/link"
 
@@ -12,12 +12,12 @@ export function NextBooking({ booking, bookingCount }: NextBookingProps) {
     <>
       <div className="mt-6 flex items-center gap-5 lg:mt-8 lg:gap-7">
         <p className="type-hour shrink-0 text-[3.75rem] text-primary lg:text-[5.5rem]">
-          <LocalDate value={booking.date} format="time" />
+          <ShopDate value={booking.date} format="time" />
         </p>
         <div className="max-w-[30ch] min-w-0 leading-snug">
           <p className="type-item">
             <span className="inline-block first-letter:uppercase">
-              <LocalDate value={booking.date} format="relative" />
+              <ShopDate value={booking.date} format="relative" />
             </span>
           </p>
           <p className="mt-0.5 text-foreground/80">
