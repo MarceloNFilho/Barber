@@ -8,6 +8,7 @@ interface GetBookingProps {
   date: Date
 }
 
+// Esta action é pública: devolve só os horários ocupados, sem IDs nem clientes.
 export async function getBookings({ date, serviceId }: GetBookingProps) {
   return await db.booking.findMany({
     where: {
@@ -15,6 +16,16 @@ export async function getBookings({ date, serviceId }: GetBookingProps) {
         lte: endOfDay(date),
         gte: startOfDay(date),
       },
+      service: {
+        barbershop: {
+          services: {
+            some: { id: String(serviceId) },
+          },
+        },
+      },
+    },
+    select: {
+      date: true,
     },
   })
 }

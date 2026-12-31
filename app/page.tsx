@@ -1,177 +1,141 @@
-import { Header } from "./_components/header"
-import { Button } from "./_components/ui/button"
-import Image from "next/image"
-import { Title } from "./_components/title"
-import { db } from "./_lib/prisma"
-import { BarbershopItem } from "./_components/barbershop-item"
-import { quickSearchOptions } from "./_constants/quick-search-options"
-import { Search } from "./_components/search"
-import Link from "next/link"
-import { BookingItem } from "./_components/booking-item"
 import { getServerSession } from "next-auth"
-import { authOptions } from "./_lib/auth"
-import { ptBR, se } from "date-fns/locale"
-import { format } from "date-fns"
+import Image from "next/image"
+import Link from "next/link"
+import { Suspense } from "react"
+import { BarbershopExplorer } from "./_components/barbershop-explorer"
+import { BookAgainButton } from "./_components/book-again-button"
+import { BookingItem } from "./_components/booking-item"
+import { Countdown } from "./_components/countdown"
+import { LocalDate } from "./_components/local-date"
+import { Search } from "./_components/search"
+import { SignInPrompt } from "./_components/sign-in-prompt"
+import { Title } from "./_components/title"
+import { getConcludedBookings } from "./_data/get-concluded-bookings"
 import { getConfirmedBookings } from "./_data/get-confirmed-bookings"
-import { BarbershopList } from "./_components/barbershop-list"
-import { BookingList } from "./_components/booking-list"
+import { getExplorerBarbershops } from "./_data/get-explorer-barbershops"
+import { authOptions } from "./_lib/auth"
 
 export default async function Home() {
-  const session = await getServerSession(authOptions)
-  const barbershops = await db.barbershop.findMany({})
-  const popularBarbershops = await db.barbershop.findMany({
-    orderBy: {
-      name: "desc",
-    },
-  })
-  const moreVisitedBarbershops = await db.barbershop.findMany({
-    orderBy: {
-      name: "asc",
-    },
-  })
-
-  const confirmedBookings = await getConfirmedBookings()
+  const [session, barbershops, confirmedBookings, concludedBookings] =
+    await Promise.all([
+      getServerSession(authOptions),
+      getExplorerBarbershops(),
+      getConfirmedBookings(),
+      getConcludedBookings(),
+    ])
+  const firstName = session?.user?.name?.split(" ")[0]
+  const nextBooking = confirmedBookings[0]
+  const lastService = concludedBookings[0]?.service
 
   return (
-    <div>
-      <Header />
-
-      {/* Desktop main banner */}
-      <div className="hidden lg:block">
-        <div className="flex h-[463px] w-full bg-barber bg-cover bg-top">
-          <div className="mx-auto w-full max-w-[1224px]">
-            <div className="flex h-full items-center justify-between gap-28 px-5">
-              <div className="flex w-full flex-col items-center justify-center">
-                {session?.user ? (
-                  <div className="w-full text-left">
-                    <h2 className="text-2xl font-bold">
-                      Olá,{" "}
-                      {session?.user ? `${session.user.name}!` : "Bem-vindo!"}
-                    </h2>
-                    <p className="text-sm">
-                      {format(new Date(), "EEEE',' dd 'de' MMMM", {
-                        locale: ptBR,
-                      })}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="w-full text-left">
-                    <h2 className="text-2xl font-bold">Olá, faça seu login!</h2>
-                    <p className="text-sm">
-                      {format(new Date(), "EEEE',' dd 'de' MMMM", {
-                        locale: ptBR,
-                      })}
-                    </p>
-                  </div>
-                )}
-
-                <div className="mt-11 w-full">
-                  <Search />
-
-                  <div className="mt-5 overflow-hidden">
-                    {session?.user && confirmedBookings.length > 0 && (
-                      <>
-                        <Title label="Agendamentos" />
-                        <BookingList confirmedBookings={confirmedBookings} />
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col overflow-hidden">
-                <Title label="Recomendados" />
-                <BarbershopList barbershops={barbershops} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="lg:hidden">
-        <div className="mt-6 px-5">
-          <h2 className="text-xl font-bold">
-            Olá, {session?.user ? `${session.user.name}!` : "Bem-vindo!"}
-          </h2>
-          <p className="text-sm">
-            {format(new Date(), "EEEE',' dd 'de' MMMM", { locale: ptBR })}
-          </p>
-        </div>
-
-        <div className="mt-6 px-5">
-          <Search />
-        </div>
-      </div>
-
-      <div className="mt-6 flex gap-3 overflow-x-scroll px-5 lg:hidden [&::-webkit-scrollbar]:hidden">
-        {quickSearchOptions.map((option) => {
-          return (
-            <Button
-              key={option.title}
-              size="lg"
-              className="gap-2 bg-card"
-              variant="secondary"
-              asChild
-            >
-              <Link href={`/barbershops?service=${option.title}`}>
-                <Image
-                  src={option.imageUrl}
-                  width={16}
-                  height={16}
-                  alt={option.title}
-                />
-                {option.title}
-              </Link>
-            </Button>
-          )
-        })}
-      </div>
-
-      <div className="px-5 lg:hidden">
-        <div className="relative mt-6 h-[150px] w-full">
+    <>
+      {/* O banner sobe por trás do cabeçalho; as margens têm a altura dele. */}
+      <section className="relative isolate -mt-[69px] lg:-mt-[81px]">
+        <div className="banner-photo absolute inset-x-0 top-10 -z-10 h-[320px] lg:bottom-0 lg:left-[14%] lg:top-0 lg:h-auto">
           <Image
-            src="/banner-01.png"
-            alt="Agende nos melhores"
+            src="/hero.jpg"
+            alt=""
             fill
-            className="rounded-xl object-cover"
+            priority
+            sizes="(min-width: 1024px) 86vw, 210vw"
+            className="object-cover object-[56%_30%] lg:object-[50%_18%]"
           />
         </div>
-      </div>
 
-      <div className="lg:hidden">
-        {confirmedBookings.length > 0 && (
-          <>
-            <div className="px-5">
-              <Title label="Agendamentos" />
-            </div>
-            <div className="flex gap-4 overflow-x-auto px-5 [&::-webkit-scrollbar]:hidden">
-              {confirmedBookings.map((booking) => {
-                return (
-                  <BookingItem
-                    key={booking.id}
-                    booking={JSON.parse(JSON.stringify(booking))}
+        <div className="page flex min-h-[420px] flex-col justify-end pb-8 pt-[212px] lg:min-h-[500px] lg:pb-12 lg:pt-28">
+          <p className="text-foreground/80">
+            <LocalDate value={new Date()} format="full" />
+          </p>
+          <h1 className="type-banner mt-2">
+            {firstName ? `Olá, ${firstName}` : "Reserve seu horário"}
+          </h1>
+
+          {nextBooking ? (
+            <>
+              <div className="mt-6 flex items-center gap-5 lg:mt-8 lg:gap-7">
+                <p className="type-hour shrink-0 text-[3.75rem] text-primary lg:text-[5.5rem]">
+                  <LocalDate value={nextBooking.date} format="time" />
+                </p>
+                <div className="min-w-0 max-w-[30ch] leading-snug">
+                  <p className="type-item">
+                    <span className="inline-block first-letter:uppercase">
+                      <LocalDate value={nextBooking.date} format="relative" />
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-foreground/80">
+                    {nextBooking.service.name} em{" "}
+                    {nextBooking.service.barbershop.name}
+                  </p>
+                  <p className="mt-0.5 text-foreground/80">
+                    <Countdown date={nextBooking.date} />
+                  </p>
+                </div>
+              </div>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 lg:mt-8">
+                <BookingItem
+                  variant="button"
+                  booking={JSON.parse(JSON.stringify(nextBooking))}
+                />
+                {confirmedBookings.length > 1 && (
+                  <Link
+                    href="/bookings"
+                    className="flex min-h-11 items-center font-medium underline decoration-foreground/40 underline-offset-[6px] hover:decoration-foreground"
+                  >
+                    Ver os {confirmedBookings.length} agendamentos
+                  </Link>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 max-w-[38ch] text-lg leading-snug text-foreground/80">
+                {!session?.user
+                  ? "Escolha a barbearia e a hora. Entre para acompanhar seus agendamentos."
+                  : lastService
+                    ? `Você não tem horário marcado. Da última vez foi ${lastService.name} em ${lastService.barbershop.name}.`
+                    : "Você ainda não tem horário marcado. Escolha a barbearia e a hora."}
+              </p>
+              {!session?.user && (
+                <div className="mt-6">
+                  <SignInPrompt />
+                </div>
+              )}
+              {lastService && (
+                <div className="mt-6">
+                  <BookAgainButton
+                    service={{
+                      id: lastService.id,
+                      name: lastService.name,
+                      price: String(lastService.price),
+                    }}
+                    barbershop={{
+                      id: lastService.barbershop.id,
+                      name: lastService.barbershop.name,
+                      address: lastService.barbershop.address,
+                    }}
                   />
-                )
-              })}
-            </div>
-          </>
-        )}
-
-        <div className="overflow-hidden px-5">
-          <Title label="Recomendados" />
-          <BarbershopList barbershops={barbershops} />
+                </div>
+              )}
+            </>
+          )}
         </div>
-      </div>
+      </section>
 
-      <div className="mx-auto mb-12 max-w-[1184px] overflow-hidden max-xl:px-5">
-        <Title label="Populares" />
-        <BarbershopList barbershops={popularBarbershops} />
-
-        <div className="max-lg:hidden">
-          <Title label="Mais visitados" />
-          <BarbershopList barbershops={moreVisitedBarbershops} />
+      <div className="page pb-16 lg:pb-24">
+        <div className="mb-8 lg:hidden">
+          <Suspense>
+            <Search />
+          </Suspense>
         </div>
+        <section>
+          <Suspense>
+            <BarbershopExplorer
+              barbershops={barbershops}
+              heading={<Title label="Barbearias" />}
+            />
+          </Suspense>
+        </section>
       </div>
-    </div>
+    </>
   )
 }

@@ -22,7 +22,7 @@ export async function getConcludedBookings() {
       },
     },
     orderBy: {
-      date: "asc",
+      date: "desc",
     },
   })
 }

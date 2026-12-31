@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { useState } from "react"
 import { Button } from "./ui/button"
 import {
   DialogContent,
@@ -10,26 +11,36 @@ import {
 } from "./ui/dialog"
 import { signIn } from "next-auth/react"
 
-export function SignInDialog() {
+interface SignInDialogProps {
+  onCloseAutoFocus?: (event: Event) => void
+}
+
+export function SignInDialog({ onCloseAutoFocus }: SignInDialogProps) {
+  const [isRedirecting, setIsRedirecting] = useState(false)
+
   function handleSignInWithGoogleClick() {
-    signIn("google")
+    setIsRedirecting(true)
+    signIn("google").catch(() => setIsRedirecting(false))
   }
 
   return (
-    <DialogContent className="w-[85%] max-w-[324px] rounded-xl">
-      <DialogHeader className="flex gap-0.5">
-        <DialogTitle>Faça login na plataforma</DialogTitle>
+    <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogHeader>
+        <DialogTitle>Entre na sua conta</DialogTitle>
         <DialogDescription>
-          Conecte-se usando sua conta do Google
+          Use sua conta do Google para marcar horários e acompanhar seus
+          agendamentos.
         </DialogDescription>
       </DialogHeader>
       <Button
         variant="outline"
-        className="mt-1 flex items-center gap-2"
+        size="lg"
+        className="w-full gap-3"
         onClick={handleSignInWithGoogleClick}
+        disabled={isRedirecting}
       >
-        <Image src="/google.svg" alt="google" width={16} height={16} />
-        <p className="text-sm font-bold">Google</p>
+        <Image src="/google.svg" alt="" width={18} height={18} />
+        {isRedirecting ? "Abrindo o Google..." : "Continuar com o Google"}
       </Button>
     </DialogContent>
   )

@@ -1,64 +1,67 @@
-import { BarbershopItem } from "../_components/barbershop-item"
-import { Header } from "../_components/header"
+import { Metadata } from "next"
+import Link from "next/link"
+import { Suspense } from "react"
+import { BarbershopExplorer } from "../_components/barbershop-explorer"
 import { Search } from "../_components/search"
-import { db } from "../_lib/prisma"
+import { TicketNotice } from "../_components/ticket-notice"
+import { buttonVariants } from "../_components/ui/button"
+import { getExplorerBarbershops } from "../_data/get-explorer-barbershops"
+
+export const metadata: Metadata = { title: "Barbearias" }
 
 interface BarberShopsPageProps {
   searchParams: {
     title?: string
-    service?: string
   }
 }
 
 export default async function BarberShopsPage({
-  searchParams,
+  searchParams: { title },
 }: BarberShopsPageProps) {
-  const barbershops = await db.barbershop.findMany({
-    where: {
-      OR: [
-        searchParams.title
-          ? {
-              name: {
-                contains: searchParams.title,
-                mode: "insensitive",
-              },
-            }
-          : {},
-        searchParams.service
-          ? {
-              services: {
-                some: {
-                  name: {
-                    contains: searchParams.service,
-                    mode: "insensitive",
-                  },
-                },
-              },
-            }
-          : {},
-      ],
-    },
-  })
+  const barbershops = await getExplorerBarbershops(title)
+  const heading = (
+    <h1 className="type-title min-w-0 break-words">
+      {title ? `“${title}”` : "Barbearias"}
+    </h1>
+  )
+
   return (
-    <>
-      <Header />
-      <div className="mx-auto mt-6 max-w-[1224px]">
-        <div className="px-5 lg:hidden">
+    <div className="page pb-16 pt-6 lg:pb-24 lg:pt-12">
+      <div className="mb-8 lg:hidden">
+        <Suspense>
           <Search />
-        </div>
-
-        <p className="mt-6 px-5 text-xs font-bold uppercase text-gray-400">
-          RESULTADOS PARA “{searchParams.title || searchParams.service}”
-        </p>
-
-        <div className="mb-12 mt-3 grid grid-cols-2 gap-4 px-5 lg:grid-cols-5">
-          {barbershops.map((barbershop) => {
-            return (
-              <BarbershopItem key={barbershop.id} barbershop={barbershop} />
-            )
-          })}
-        </div>
+        </Suspense>
       </div>
-    </>
+
+      {barbershops.length > 0 ? (
+        <Suspense>
+          <BarbershopExplorer
+            barbershops={barbershops}
+            heading={
+              <>
+                {heading}
+                <h2 className="sr-only">Resultados</h2>
+              </>
+            }
+          />
+        </Suspense>
+      ) : (
+        <>
+          {heading}
+          <div className="mt-6 lg:mt-10">
+            <TicketNotice
+              mark="0"
+              title="Nenhuma barbearia encontrada"
+              description="Confira o nome digitado ou veja a lista completa."
+              action={
+                <Link href="/barbershops" className={buttonVariants()}>
+                  Ver todas
+                </Link>
+              }
+            />
+          </div>
+        </>
+      )}
+    </div>
   )
 }

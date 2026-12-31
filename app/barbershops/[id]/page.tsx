@@ -1,129 +1,146 @@
 import { BarbershopInfos } from "@/app/_components/barbershop-infos"
-import { Header } from "@/app/_components/header"
-import { Menu } from "@/app/_components/menu"
-import { PhoneItem } from "@/app/_components/phone-item"
+import { FirstFreeTime } from "@/app/_components/first-free-time"
+import { MapLink } from "@/app/_components/map-link"
 import { ServiceItem } from "@/app/_components/service-item"
 import { Title } from "@/app/_components/title"
-import { Button } from "@/app/_components/ui/button"
-import { Sheet, SheetTrigger } from "@/app/_components/ui/sheet"
+import { matchesService } from "@/app/_constants/quick-search-options"
+import { parseTime, TIME_PARAM } from "@/app/_helpers/time-slots"
 import { db } from "@/app/_lib/prisma"
-import { ChevronLeftIcon, MapPinIcon, MenuIcon, StarIcon } from "lucide-react"
+import { ChevronLeftIcon } from "lucide-react"
+import { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { cache } from "react"
 
 interface BarbershopPageProps {
   params: {
     id: string
   }
+  searchParams: {
+    service?: string
+    title?: string
+    hora?: string
+  }
 }
 
-export default async function BarbershopPage({ params }: BarbershopPageProps) {
-  const barbershop = await db.barbershop.findUnique({
+const getBarbershop = cache((id: string) =>
+  db.barbershop.findUnique({
     where: {
-      id: params.id,
+      id,
     },
     include: {
       services: true,
     },
-  })
+  }),
+)
+
+export async function generateMetadata({
+  params,
+}: BarbershopPageProps): Promise<Metadata> {
+  const barbershop = await getBarbershop(params.id)
+  return { title: barbershop?.name }
+}
+
+export default async function BarbershopPage({
+  params,
+  searchParams: { service: filteredService, title, hora },
+}: BarbershopPageProps) {
+  const barbershop = await getBarbershop(params.id)
 
   if (!barbershop) {
     return notFound()
   }
 
+  const time = parseTime(hora)
+  const isFiltered = ({ name }: { name: string }) =>
+    !!filteredService && matchesService(name, filteredService)
+
+  // O serviço que o cliente filtrou na lista vem primeiro.
+  const services = [
+    ...barbershop.services.filter(isFiltered),
+    ...barbershop.services.filter((service) => !isFiltered(service)),
+  ]
+
   return (
-    <div className="relative rounded-t-xl">
-      <div className="hidden lg:block">
-        <Header />
+    <div className="page relative isolate pb-16 pt-2 lg:pb-24 lg:pt-8">
+      {/* A luz da própria foto ao fundo: cada barbearia tem o seu clima. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[520px] w-screen -translate-x-1/2 overflow-hidden [mask-image:linear-gradient(black,transparent)]"
+      >
+        <Image
+          src={barbershop.imageUrl}
+          alt=""
+          fill
+          sizes="64px"
+          className="scale-125 object-cover opacity-40 blur-3xl"
+        />
       </div>
-      <div className="mx-auto flex max-w-[1224px] items-start lg:mt-10 lg:gap-6 lg:px-5">
-        <div className="flex flex-col">
-          <div className="relative h-[250px] w-full lg:h-[400px]">
-            <Image
-              src={barbershop?.imageUrl}
-              alt={barbershop?.name}
-              fill
-              className="rounded-lg object-cover"
-              quality={100}
+
+      <Link
+        href={{
+          pathname: "/barbershops",
+          query: {
+            ...(title && { title }),
+            ...(filteredService && { service: filteredService }),
+            ...(time && { [TIME_PARAM]: time }),
+          },
+        }}
+        className="-ml-1.5 inline-flex min-h-11 items-center gap-1 pr-2 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ChevronLeftIcon size={20} strokeWidth={1.5} />
+        Barbearias
+      </Link>
+
+      <div className="mt-2 grid gap-x-16 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
+        <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-secondary max-lg:mb-6 md:max-lg:aspect-[2/1] lg:col-start-2 lg:row-start-1 lg:aspect-[4/3]">
+          <Image
+            src={barbershop.imageUrl}
+            alt={`Foto da ${barbershop.name}`}
+            fill
+            priority
+            sizes="(min-width: 1024px) 380px, 100vw"
+            className="object-cover brightness-90 saturate-[0.8]"
+          />
+        </div>
+
+        <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <h1 className="type-title lg:text-[4rem]">{barbershop.name}</h1>
+          <p className="mt-1 text-lg text-muted-foreground">
+            <MapLink barbershop={barbershop} />
+          </p>
+          {!time && (
+            <p className="mt-1 min-h-7 text-lg text-muted-foreground">
+              <FirstFreeTime barbershopId={barbershop.id} />
+            </p>
+          )}
+
+          <section className="mt-10 lg:mt-12">
+            <Title
+              label={time ? `Escolha o serviço para as ${time}` : "Serviços"}
             />
-
-            <Button
-              size="icon"
-              variant="outline"
-              className="absolute left-5 top-6 lg:hidden"
-              asChild
-            >
-              <Link href="/">
-                <ChevronLeftIcon />
-              </Link>
-            </Button>
-
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button
-                  size="icon"
-                  variant="outline"
-                  className="absolute right-5 top-6 lg:hidden"
-                >
-                  <MenuIcon size={20} />
-                </Button>
-              </SheetTrigger>
-              <Menu />
-            </Sheet>
-          </div>
-
-          <div className="relative z-10 rounded-t-3xl border-b border-solid bg-background py-5 max-lg:mt-[-1.5rem] max-lg:p-5 max-lg:pb-6 lg:border-0">
-            <h1 className="text-xl font-bold lg:text-3xl">
-              {barbershop?.name}
-            </h1>
-
-            <div className="mt-3 space-y-2">
-              <div className="flex items-center gap-1">
-                <MapPinIcon className="h-4 fill-primary stroke-none" />
-                <p className="text-sm">{barbershop?.address}</p>
-              </div>
-
-              <div className="flex items-center gap-1">
-                <StarIcon className="h-4 fill-primary stroke-none" />
-                <p className="text-sm">5,0 (889 avaliações)</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-b border-solid pb-6 max-lg:px-5 lg:hidden">
-            <Title label="Sobre nós" />
-            <p className="text-justify text-sm">{barbershop?.description}</p>
-          </div>
-
-          <div className="space-y-3 max-lg:px-5 lg:mb-12">
-            <Title label="Serviços" />
-            <div className="lg:grid lg:grid-cols-2 lg:gap-4">
-              {barbershop.services.map((service) => {
-                return (
-                  <ServiceItem
-                    key={service.id}
-                    service={JSON.parse(JSON.stringify(service))}
-                    barbershop={JSON.parse(JSON.stringify(barbershop))}
-                  />
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="mb-12 mt-6 border-t border-solid max-lg:px-5 lg:hidden">
-            <Title label="Contato" />
-            <div className="space-y-3">
-              {barbershop.phones.map((phone, index) => {
-                return <PhoneItem key={index} phone={phone} />
-              })}
-            </div>
-          </div>
+            <ul className="mt-4 border-b">
+              {services.map((service) => (
+                <ServiceItem
+                  key={service.id}
+                  service={JSON.parse(JSON.stringify(service))}
+                  time={time}
+                  isHighlighted={isFiltered(service)}
+                  barbershop={{
+                    id: barbershop.id,
+                    name: barbershop.name,
+                    address: barbershop.address,
+                  }}
+                />
+              ))}
+            </ul>
+          </section>
         </div>
 
-        <div className="max-lg:hidden">
+        <aside className="mt-12 lg:col-start-2 lg:row-start-2 lg:mt-10">
           <BarbershopInfos barbershop={barbershop} />
-        </div>
+        </aside>
       </div>
     </div>
   )

@@ -1,14 +1,22 @@
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import type { Metadata, Viewport } from "next"
 import "./globals.css"
 import { Footer } from "./_components/footer"
-import { Toaster } from "sonner"
+import { Header } from "./_components/header"
+import { Toaster } from "./_components/ui/sonner"
+import { archivo, bodoni } from "./_lib/fonts"
 import AuthProvider from "./_providers/auth"
-
-const inter = Inter({ subsets: ["latin"] })
+import { BookingProvider } from "./_providers/booking"
 
 export const metadata: Metadata = {
-  title: "FSW Barber",
+  title: {
+    default: "Lozzato BarberShop",
+    template: "%s | Lozzato BarberShop",
+  },
+  description: "Escolha a barbearia e reserve seu horário.",
+}
+
+export const viewport: Viewport = {
+  themeColor: "#0d0b0a",
 }
 
 export default function RootLayout({
@@ -17,15 +25,18 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={inter.className}>
+    <html lang="pt-BR" className="dark">
+      <body className={`${archivo.className} ${bodoni.variable}`}>
         <AuthProvider>
-          <div className="flex h-full flex-col">
-            <div className="flex-1">{children}</div>
-            <Footer />
-          </div>
+          <BookingProvider>
+            <div className="relative flex min-h-dvh flex-col">
+              <Header />
+              <main className="flex-1 overflow-x-clip">{children}</main>
+              <Footer />
+            </div>
+          </BookingProvider>
         </AuthProvider>
-        <Toaster richColors />
+        <Toaster />
       </body>
     </html>
   )
