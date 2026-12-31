@@ -28,6 +28,17 @@ A pattern enters when a real need asks for it. **Now**: use it. **Planned**: wai
 | Role-based permissions        | The shop panel exists                                          |
 | Strategy                      | Second commission or cancellation policy                       |
 
+## Details worth knowing
+
+| Where                          | Detail                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `bookings/server/service.ts`   | `FOR UPDATE` on the shop makes simultaneous requests wait their turn, so only one takes the slot                    |
+| `use-shop-free-times`          | The answer keeps the key of its request; an answer for a day the client already left is never shown                 |
+| `booking-provider`             | Focus returns to the element that opened the window, or to the one with the same `id` when the list was drawn again |
+| `booking-window`               | Exists only with a session, so the choice made before signing in is read once and then forgotten                    |
+| `booking-item`                 | "Reservar de novo" opens the next window only after the first one closes, so the two never compete for the focus    |
+| `tests/support/server-only.ts` | Empty stand-in: outside Next.js the real package always throws                                                      |
+
 ## Not used
 
 - **Repository over Prisma:** one database and one ORM. Queries already isolate the access.

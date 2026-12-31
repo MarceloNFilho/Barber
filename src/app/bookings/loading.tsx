@@ -1,0 +1,13 @@
+import { Skeleton } from "@/components/ui/skeleton"
+
+export default function Loading() {
+  return (
+    <div className="page pt-8 pb-24 lg:pt-14" role="status">
+      <span className="sr-only">Carregando agendamentos</span>
+      <Skeleton className="h-10 w-64" />
+      <Skeleton className="mt-10 h-32 rounded-lg" />
+      <Skeleton className="mt-12 h-16" />
+      <Skeleton className="mt-4 h-16" />
+    </div>
+  )
+}

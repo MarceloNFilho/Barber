@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { createPrismaClient } from "../../app/_lib/create-prisma-client"
+import { createPrismaClient } from "../../src/server/create-prisma-client"
 import { getTestDatabaseUrl } from "../support/database-url"
 import {
   clearDatabase,
@@ -78,4 +78,35 @@ test("a visitor is asked to sign in before booking", async ({ page }) => {
     page.getByRole("dialog").getByRole("button", { name: /Google/ }),
   ).toBeVisible()
   expect(await db.booking.count()).toBe(0)
+})
+
+test("a booking started before signing in is waiting afterwards (BR-09)", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.route("https://accounts.google.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Google" }),
+  )
+  await page.goto("/barbershops")
+  await page.getByRole("link", { name: "Navalha", exact: true }).click()
+  await page.getByRole("button", { name: "Reservar Barba" }).click()
+  await page.getByRole("button", { name: "Continuar com o Google" }).click()
+  await page.waitForURL(/accounts\.google\.com/)
+
+  await context.addCookies([
+    { name: "next-auth.session-token", value: SESSION_TOKEN, url: baseURL },
+  ])
+  await page.goto("/barbershops")
+  const window = page.getByRole("dialog")
+  await expect(window.getByRole("heading", { name: "Barba" })).toBeVisible()
+  await expect(window.getByText("Navalha")).toBeVisible()
+
+  await page.reload()
+  await expect(
+    page
+      .getByRole("button", { name: /Ana/ })
+      .or(page.getByRole("button", { name: "Abrir menu" })),
+  ).toBeVisible()
+  await expect(window).toHaveCount(0)
 })

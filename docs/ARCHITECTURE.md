@@ -2,7 +2,7 @@
 
 One Next.js application, organised by product area, with business rules separated from screens and database (ADR 0001).
 
-## Target layout
+## Layout
 
 ```
 src/
@@ -35,12 +35,14 @@ Unit tests stay next to the file they test.
 app  →  features  →  components/ui, server, lib
 ```
 
-- `domain/` imports only `lib/`.
+- `domain/` is plain TypeScript: no React, Next, Prisma or other layer.
 - `components/ui` and `lib` never import from `features`.
-- An area imports another only through its `index.ts`. `bookings` may use `barbershops`, not the opposite.
+- An area imports another only through its `index.ts`. `bookings` may use `barbershops` and `account`, never the opposite. That is why the shop list, which shows free times, lives in `bookings`.
+- `components/layout` may use the areas, and only `app` uses the layout.
+- `app` reaches an area through its `index.ts` or its `server/` queries.
 - Client code never imports from a `server/` folder, except types.
 
-Lint enforces these limits from stage 4 on.
+`eslint.config.mjs` enforces these limits, and `server-only` stops the build if server code reaches the browser.
 
 ## Data flow
 
@@ -51,7 +53,7 @@ Lint enforces these limits from stage 4 on.
 | Free times              | Browser → `GET /api/availability` → busy times → `domain` |
 | Book or cancel          | Form → Server Action → service → transaction              |
 
-Free times are calculated by one function in `bookings/domain`, used by both the screen and the server check.
+Free times are calculated by one function in `bookings/domain`. Until stage 5 the busy times come through a Server Action and no query is cached.
 
 ## Infrastructure
 

@@ -1,0 +1,23 @@
+"use client"
+
+import { Toaster as Sonner } from "sonner"
+
+type ToasterProps = React.ComponentProps<typeof Sonner>
+
+const Toaster = (props: ToasterProps) => (
+  <Sonner
+    theme="dark"
+    position="top-center"
+    toastOptions={{
+      classNames: {
+        toast:
+          "rounded-lg! border-border! bg-popover! font-[inherit]! text-[0.9375rem]! text-foreground!",
+        success: "**:data-icon:text-success",
+        error: "**:data-icon:text-destructive",
+      },
+    }}
+    {...props}
+  />
+)
+
+export { Toaster }

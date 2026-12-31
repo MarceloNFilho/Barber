@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { searchBarbershops } from "@/app/_actions/search-barbershops"
-import { getExplorerBarbershops } from "@/app/_data/get-explorer-barbershops"
-import { db } from "@/app/_lib/prisma"
+import { searchBarbershops } from "@/features/barbershops/actions"
+import { listBarbershopOffers } from "@/features/barbershops/server/queries"
+import { db } from "@/server/db"
 import { clearDatabase, createShop } from "../support/fixtures"
 
 beforeEach(async () => {
@@ -13,17 +13,17 @@ beforeEach(async () => {
 
 describe("barbershops", () => {
   it("lists in alphabetical order with prices as numbers", async () => {
-    const shops = await getExplorerBarbershops()
+    const shops = await listBarbershopOffers()
     expect(shops.map(({ name }) => name)).toEqual([
       "Navalha",
       "Tesoura",
       "Velha Navalha",
     ])
-    expect(shops[0].services).toEqual([{ name: "Barba", price: 39.9 }])
+    expect(shops[0]?.services).toEqual([{ name: "Barba", price: 39.9 }])
   })
 
   it("filters by part of the name, ignoring case", async () => {
-    expect(await getExplorerBarbershops("NAVALHA")).toHaveLength(2)
+    expect(await listBarbershopOffers("NAVALHA")).toHaveLength(2)
   })
 
   it("suggests at most five shops", async () => {

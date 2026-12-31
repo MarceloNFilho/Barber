@@ -6,7 +6,7 @@ Talk to the owner in **Portuguese**. Code, commits and docs in **English**. Inte
 
 ## Where we are
 
-Read `docs/STATUS.md` first and update it at the end of a work session. The code is being restructured in stages: the folder layout in `docs/ARCHITECTURE.md` is the **target**, and STATUS says how much of it exists.
+Read `docs/STATUS.md` first and update it at the end of a work session. The code is being restructured in stages: STATUS says what is done and what still differs from the documents.
 
 | Document                  | Use it for                                                   |
 | ------------------------- | ------------------------------------------------------------ |
@@ -65,4 +65,4 @@ Do not trust memory for library APIs: check `node_modules/<package>`.
 | Main path in the browser         | `npm run test:e2e`         |
 | Production build                 | `npm run build`            |
 
-Never read or search: `generated/`, `node_modules/` (except library docs), `.next/`, `package-lock.json`, `*.tsbuildinfo`.
+Never read or search: `src/generated/`, `node_modules/` (except library docs), `.next/`, `package-lock.json`, `*.tsbuildinfo`.
