@@ -106,7 +106,7 @@ export function TimeComb({
               "mt-1 flex h-12 items-center md:h-14",
               value
                 ? "type-hour text-5xl text-primary md:text-[3.5rem]"
-                : "whitespace-nowrap text-xl font-medium lg:text-[1.375rem]",
+                : "text-xl font-medium whitespace-nowrap lg:text-[1.375rem]/7",
             )}
           >
             {value ?? "Qualquer horário"}
@@ -132,7 +132,7 @@ export function TimeComb({
         onPointerCancel={() => (touchStart.current = null)}
         onPointerLeave={() => setHoveredIndex(undefined)}
         className={cn(
-          "group/comb relative touch-pan-y select-none rounded-md ring-ring ring-offset-4 ring-offset-background has-[:focus-visible]:ring-2",
+          "group/comb relative touch-pan-y rounded-md ring-ring ring-offset-4 ring-offset-background select-none has-focus-visible:ring-2",
           isReady ? "cursor-pointer" : "opacity-50",
         )}
       >
@@ -179,7 +179,7 @@ export function TimeComb({
               )
             })}
           </div>
-          <div className="mt-1 grid auto-cols-fr grid-flow-col text-[0.8125rem] tabular-nums text-muted-foreground">
+          <div className="mt-1 grid auto-cols-fr grid-flow-col text-[0.8125rem] text-muted-foreground tabular-nums">
             {TIME_LIST.map((time, index) => (
               <span
                 key={time}

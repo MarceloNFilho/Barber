@@ -79,7 +79,7 @@ export function Tabs<T extends string>({
       role="group"
       aria-label={label}
       className={cn(
-        "w-fit max-w-full overflow-x-auto rounded-md bg-secondary p-1 [scrollbar-width:none] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden",
+        "w-fit max-w-full scrollbar-none overflow-x-auto rounded-md bg-secondary p-1 motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden",
         className,
       )}
     >

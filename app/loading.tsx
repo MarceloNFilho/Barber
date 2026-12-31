@@ -2,7 +2,7 @@ import { Skeleton } from "./_components/ui/skeleton"
 
 export default function Loading() {
   return (
-    <div className="page pb-24 pt-6 lg:pt-8" role="status">
+    <div className="page pt-6 pb-24 lg:pt-8" role="status">
       <span className="sr-only">Carregando</span>
       <Skeleton className="mt-24 h-5 w-56 lg:mt-36" />
       <Skeleton className="mt-3 h-12 w-72 lg:h-14 lg:w-96" />

@@ -15,8 +15,10 @@ import { getDayLabel } from "./first-free-time"
 import { TimeComb } from "./time-comb"
 import { Tabs } from "./ui/tabs"
 
-export interface ExplorerBarbershop
-  extends Pick<Barbershop, "id" | "name" | "address" | "imageUrl"> {
+export interface ExplorerBarbershop extends Pick<
+  Barbershop,
+  "id" | "name" | "address" | "imageUrl"
+> {
   services: { name: string; price: number }[]
 }
 
@@ -127,7 +129,7 @@ export function BarbershopExplorer({
       {results.length > 0 ? (
         <ul
           key={activeService}
-          className="mt-6 grid gap-3 duration-300 animate-in fade-in-0 sm:mt-7 sm:grid-cols-[repeat(auto-fill,minmax(224px,1fr))] sm:gap-4"
+          className="mt-6 grid animate-in gap-3 duration-300 fade-in-0 sm:mt-7 sm:grid-cols-[repeat(auto-fill,minmax(224px,1fr))] sm:gap-4"
         >
           {results.map(({ barbershop, service, freeTimes }) => (
             <li key={barbershop.id}>

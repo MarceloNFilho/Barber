@@ -1,6 +1,6 @@
 # Lozzato BarberShop — Design system
 
-O visual aprovado: escuro, premium, direto e com cara de barbearia. Os valores vivem em `app/globals.css` e `tailwind.config.ts`; mudou lá, mude aqui.
+O visual aprovado: escuro, premium, direto e com cara de barbearia. Os valores vivem em `app/globals.css`; mudou lá, mude aqui.
 
 ## 1. Princípios
 

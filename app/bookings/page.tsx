@@ -18,7 +18,7 @@ export default async function Bookings() {
 
   if (!session?.user) {
     return (
-      <div className="page pb-16 pt-8 lg:pb-24 lg:pt-14">
+      <div className="page pt-8 pb-16 lg:pt-14 lg:pb-24">
         <h1 className="type-title">Agendamentos</h1>
         <div className="mt-6 lg:mt-10">
           <TicketNotice
@@ -40,7 +40,7 @@ export default async function Bookings() {
   const hasHistory = concludedBookings.length > 0
 
   return (
-    <div className="page pb-16 pt-8 lg:pb-24 lg:pt-14">
+    <div className="page pt-8 pb-16 lg:pt-14 lg:pb-24">
       <h1 className="type-title">Agendamentos</h1>
 
       <div

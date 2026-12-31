@@ -30,8 +30,8 @@ export default async function Home() {
   return (
     <>
       {/* O banner sobe por trás do cabeçalho; as margens têm a altura dele. */}
-      <section className="relative isolate -mt-[69px] lg:-mt-[81px]">
-        <div className="banner-photo absolute inset-x-0 top-10 -z-10 h-[320px] lg:bottom-0 lg:left-[14%] lg:top-0 lg:h-auto">
+      <section className="relative isolate mt-[-69px] lg:mt-[-81px]">
+        <div className="banner-photo absolute inset-x-0 top-10 -z-10 h-[320px] lg:top-0 lg:bottom-0 lg:left-[14%] lg:h-auto">
           <Image
             src="/hero.jpg"
             alt=""
@@ -42,7 +42,7 @@ export default async function Home() {
           />
         </div>
 
-        <div className="page flex min-h-[420px] flex-col justify-end pb-8 pt-[212px] lg:min-h-[500px] lg:pb-12 lg:pt-28">
+        <div className="page flex min-h-[420px] flex-col justify-end pt-[212px] pb-8 lg:min-h-[500px] lg:pt-28 lg:pb-12">
           <p className="text-foreground/80">
             <LocalDate value={new Date()} format="full" />
           </p>
@@ -56,7 +56,7 @@ export default async function Home() {
                 <p className="type-hour shrink-0 text-[3.75rem] text-primary lg:text-[5.5rem]">
                   <LocalDate value={nextBooking.date} format="time" />
                 </p>
-                <div className="min-w-0 max-w-[30ch] leading-snug">
+                <div className="max-w-[30ch] min-w-0 leading-snug">
                   <p className="type-item">
                     <span className="inline-block first-letter:uppercase">
                       <LocalDate value={nextBooking.date} format="relative" />

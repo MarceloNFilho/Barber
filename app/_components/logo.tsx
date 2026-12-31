@@ -8,7 +8,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-baseline gap-2.5 whitespace-nowrap text-base",
+        "inline-flex items-baseline gap-2.5 text-base whitespace-nowrap",
         className,
       )}
     >

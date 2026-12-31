@@ -15,7 +15,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }, [error])
 
   return (
-    <div className="page pb-20 pt-10 lg:pt-16">
+    <div className="page pt-10 pb-20 lg:pt-16">
       <TicketNotice
         mark="--:--"
         titleAs="h1"
