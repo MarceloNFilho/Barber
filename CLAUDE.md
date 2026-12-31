@@ -22,7 +22,7 @@ Detailed rules live in `.claude/rules/` and load for the files you touch.
 
 ## Stack
 
-Next.js 16 App Router, React 19, TypeScript 6, Tailwind 4, Radix with shadcn structure, React Hook Form, Zod 4, Prisma 7 on Neon Postgres, NextAuth 4 until stage 6, deployed on Vercel in São Paulo. Version choices: ADR 0003. New libraries need an ADR.
+Next.js 16 App Router, React 19, TypeScript 6, Tailwind 4, Radix with shadcn structure, React Hook Form, Zod 4, Prisma 7 on Neon Postgres, Better Auth, deployed on Vercel in São Paulo. Version choices: ADR 0003. New libraries need an ADR.
 
 Do not trust memory for library APIs: check `node_modules/<package>`.
 

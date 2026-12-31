@@ -2,7 +2,7 @@
 
 Booking site for barbershops: find a shop, choose a service and a time, and manage your bookings.
 
-Next.js · React · TypeScript · Tailwind CSS · Prisma · PostgreSQL · NextAuth
+Next.js · React · TypeScript · Tailwind CSS · Prisma · PostgreSQL · Better Auth
 
 ## Run locally
 
@@ -14,7 +14,7 @@ npx prisma migrate deploy
 npm run dev
 ```
 
-Create `.env.local` with `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_AUTH_SECRET` and `NEXTAUTH_URL`. Prisma commands read `.env` or the shell, not `.env.local`. Use a development database, never the production one.
+Create `.env.local` with `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `BETTER_AUTH_SECRET` (`openssl rand -base64 32`). Prisma commands read `.env` or the shell, not `.env.local`. Use a development database, never the production one.
 
 ## Tests
 

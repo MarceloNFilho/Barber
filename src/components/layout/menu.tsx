@@ -102,10 +102,10 @@ export function Menu() {
 
         {user && (
           <div className="mt-3 border-t pt-3">
-            <button type="button" className={ITEM_CLASS} onClick={signOut}>
+            <SheetClose className={ITEM_CLASS} onClick={signOut}>
               <LogOutIcon {...ICON_PROPS} />
               Sair da conta
-            </button>
+            </SheetClose>
           </div>
         )}
       </SheetBody>

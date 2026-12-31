@@ -1,10 +1,10 @@
 import "server-only"
 
-import { getServerSession } from "next-auth"
+import { headers } from "next/headers"
 import { cache } from "react"
-import { authOptions } from "./auth"
+import { auth } from "./auth"
 
 export const getCurrentUser = cache(async () => {
-  const session = await getServerSession(authOptions)
+  const session = await auth.api.getSession({ headers: await headers() })
   return session?.user ?? null
 })

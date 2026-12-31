@@ -4,7 +4,6 @@ import { Footer } from "@/components/layout/footer"
 import { Header } from "@/components/layout/header"
 import { Toaster } from "@/components/ui/sonner"
 import { archivo, bodoni } from "@/lib/fonts"
-import { AuthProvider } from "@/features/account"
 import { BookingProvider } from "@/features/bookings"
 
 export const metadata: Metadata = {
@@ -27,15 +26,13 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className="dark" data-scroll-behavior="smooth">
       <body className={`${archivo.className} ${bodoni.variable}`}>
-        <AuthProvider>
-          <BookingProvider>
-            <div className="relative flex min-h-dvh flex-col">
-              <Header />
-              <main className="flex-1 overflow-x-clip">{children}</main>
-              <Footer />
-            </div>
-          </BookingProvider>
-        </AuthProvider>
+        <BookingProvider>
+          <div className="relative flex min-h-dvh flex-col">
+            <Header />
+            <main className="flex-1 overflow-x-clip">{children}</main>
+            <Footer />
+          </div>
+        </BookingProvider>
         <Toaster />
       </body>
     </html>

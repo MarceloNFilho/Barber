@@ -1,23 +1,31 @@
 import "server-only"
 
-import { PrismaAdapter } from "@auth/prisma-adapter"
-import type { AuthOptions } from "next-auth"
-import GoogleProvider from "next-auth/providers/google"
+import { prismaAdapter } from "better-auth/adapters/prisma"
+import { betterAuth } from "better-auth/minimal"
 import { db } from "./db"
 
-export const authOptions: AuthOptions = {
-  adapter: PrismaAdapter(db),
-  providers: [
-    GoogleProvider({
+const ALLOWED_HOSTS = ["barber-smoky-rho.vercel.app", "localhost:*"]
+const SESSION_COOKIE_SECONDS = 5 * 60
+
+export const auth = betterAuth({
+  appName: "Lozzato BarberShop",
+  baseURL: {
+    allowedHosts: [...ALLOWED_HOSTS, process.env.VERCEL_URL ?? ""].filter(
+      Boolean,
+    ),
+  },
+  secret: process.env.BETTER_AUTH_SECRET,
+  database: prismaAdapter(db, { provider: "postgresql" }),
+  advanced: { database: { joins: true } },
+  socialProviders: {
+    google: {
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    }),
-  ],
-  callbacks: {
-    session: ({ session, user }) => ({
-      ...session,
-      user: { ...session.user, id: user.id },
-    }),
+    },
   },
-  secret: process.env.NEXT_AUTH_SECRET,
-}
+  account: { encryptOAuthTokens: true },
+  session: {
+    cookieCache: { enabled: true, maxAge: SESSION_COOKIE_SECONDS },
+  },
+  telemetry: { enabled: false },
+})

@@ -1,10 +1,18 @@
 import { expect, test } from "@playwright/test"
 import { createPrismaClient } from "../../src/server/create-prisma-client"
+import { signCookie } from "../support/auth-secret"
 import { getTestDatabaseUrl } from "../support/database-url"
 import { clearClients, createSession, createUser } from "../support/fixtures"
 
 const db = createPrismaClient(getTestDatabaseUrl("e2e"))
 const SESSION_TOKEN = "e2e-session"
+const SESSION_COOKIE = {
+  name: "__Secure-better-auth.session_token",
+  value: signCookie(SESSION_TOKEN),
+  domain: "localhost",
+  path: "/",
+  secure: true,
+}
 
 const getShopTime = (date: Date) =>
   date.toLocaleTimeString("pt-BR", {
@@ -21,14 +29,8 @@ test.beforeEach(async () => {
 
 test.afterAll(() => db.$disconnect())
 
-test("a client filters, books and cancels", async ({
-  page,
-  context,
-  baseURL,
-}) => {
-  await context.addCookies([
-    { name: "next-auth.session-token", value: SESSION_TOKEN, url: baseURL },
-  ])
+test("a client filters, books and cancels", async ({ page, context }) => {
+  await context.addCookies([SESSION_COOKIE])
 
   await page.goto("/")
   await expect(page.getByRole("heading", { name: "Olá, Ana" })).toBeVisible()
@@ -84,7 +86,6 @@ test("a visitor is asked to sign in before booking", async ({ page }) => {
 test("a booking started before signing in is waiting afterwards (BR-09)", async ({
   page,
   context,
-  baseURL,
 }) => {
   await page.route("https://accounts.google.com/**", (route) =>
     route.fulfill({ contentType: "text/html", body: "Google" }),
@@ -95,9 +96,7 @@ test("a booking started before signing in is waiting afterwards (BR-09)", async 
   await page.getByRole("button", { name: "Continuar com o Google" }).click()
   await page.waitForURL(/accounts\.google\.com/)
 
-  await context.addCookies([
-    { name: "next-auth.session-token", value: SESSION_TOKEN, url: baseURL },
-  ])
+  await context.addCookies([SESSION_COOKIE])
   await page.goto("/barbershops")
   const window = page.getByRole("dialog")
   await expect(window.getByRole("heading", { name: "Barba" })).toBeVisible()
@@ -110,4 +109,21 @@ test("a booking started before signing in is waiting afterwards (BR-09)", async 
       .or(page.getByRole("button", { name: "Abrir menu" })),
   ).toBeVisible()
   await expect(window).toHaveCount(0)
+})
+
+test("a client signs out", async ({ page, context }) => {
+  await context.addCookies([SESSION_COOKIE])
+  await page.goto("/bookings")
+  await page
+    .getByRole("button", { name: "Abrir menu" })
+    .or(page.getByRole("button", { name: /Ana/ }))
+    .click()
+  await page
+    .getByRole("button", { name: "Sair da conta" })
+    .or(page.getByRole("menuitem", { name: "Sair da conta" }))
+    .click()
+  await expect(
+    page.getByRole("heading", { name: "Reserve seu horário" }),
+  ).toBeVisible()
+  expect(await db.session.count()).toBe(0)
 })
