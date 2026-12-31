@@ -37,7 +37,7 @@ app  →  features  →  components/ui, server, lib
 
 - `domain/` is plain TypeScript: no React, Next, Prisma or other layer.
 - `components/ui` and `lib` never import from `features`.
-- An area imports another only through its `index.ts`. `bookings` may use `barbershops` and `account`, never the opposite. That is why the shop list, which shows free times, lives in `bookings`.
+- An area imports another only through its `index.ts`, and server code through the other area's `server/`. `bookings` may use `barbershops` and `account`, never the opposite. That is why the shop list, which shows free times, lives in `bookings`.
 - `components/layout` may use the areas, and only `app` uses the layout.
 - `app` reaches an area through its `index.ts` or its `server/` queries.
 - Client code never imports from a `server/` folder, except types.
@@ -46,14 +46,19 @@ app  →  features  →  components/ui, server, lib
 
 ## Data flow
 
-| Need                    | Path                                                      |
-| ----------------------- | --------------------------------------------------------- |
-| Shop list and shop page | Server Component → query → cache by tag                   |
-| The client's bookings   | Server Component → session → query, no cache              |
-| Free times              | Browser → `GET /api/availability` → busy times → `domain` |
-| Book or cancel          | Form → Server Action → service → transaction              |
+| Need                    | Path                                                         |
+| ----------------------- | ------------------------------------------------------------ |
+| Shop list and shop page | Server Component → query → catalog in cache for 5 minutes    |
+| The client's bookings   | Server Component → session → query, no cache                 |
+| Free times              | Browser → `GET /api/availability` → free times from `domain` |
+| Book or cancel          | Form → Server Action → service                               |
 
-Free times are calculated by one function in `bookings/domain`. Until stage 5 the busy times come through a Server Action and no query is cached.
+The browser receives free times already calculated, never the busy ones. The same `domain` functions decide what is offered and what is accepted.
+
+| Address                                            | Answer                                                      |
+| -------------------------------------------------- | ----------------------------------------------------------- |
+| `GET /api/availability`                            | Next open day and the free times of every shop              |
+| `GET /api/availability/[serviceId]?day=2027-01-15` | Free times of one service; without `day`, the next open day |
 
 ## Infrastructure
 

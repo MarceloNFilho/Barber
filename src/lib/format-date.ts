@@ -1,3 +1,5 @@
+import { addDays, getShopDay, SHOP_TIME_ZONE } from "./shop-time"
+
 export type DateStyle = "full" | "relative" | "day" | "month" | "time"
 
 const OPTIONS: Record<
@@ -10,27 +12,18 @@ const OPTIONS: Record<
   time: { hour: "2-digit", minute: "2-digit" },
 }
 
-const DAY_IN_MS = 24 * 60 * 60 * 1000
-
-export function formatDate(
-  value: Date | string,
-  style: DateStyle,
-  timeZone?: string,
-): string {
+export function formatDate(value: Date | string, style: DateStyle): string {
   const date = new Date(value)
 
   if (style === "relative") {
-    const dayKey = (day: Date) => day.toLocaleDateString("en-CA", { timeZone })
-    const now = new Date()
-
-    if (dayKey(date) === dayKey(now)) return "hoje"
-    if (dayKey(date) === dayKey(new Date(now.getTime() + DAY_IN_MS))) {
-      return "amanhã"
-    }
-    return formatDate(date, "full", timeZone)
+    const day = getShopDay(date)
+    const today = getShopDay(new Date())
+    if (day === today) return "hoje"
+    if (day === addDays(today, 1)) return "amanhã"
+    return formatDate(date, "full")
   }
 
   return date
-    .toLocaleString("pt-BR", { ...OPTIONS[style], timeZone })
+    .toLocaleString("pt-BR", { ...OPTIONS[style], timeZone: SHOP_TIME_ZONE })
     .replace(".", "")
 }

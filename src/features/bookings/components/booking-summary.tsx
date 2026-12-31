@@ -1,6 +1,6 @@
 import { type Barbershop, MapLink, type Service } from "@/features/barbershops"
 import { formatCurrency } from "@/lib/format-currency"
-import { LocalDate } from "@/components/ui/local-date"
+import { ShopDate } from "@/components/ui/shop-date"
 
 interface BookingSummaryProps {
   service: Pick<Service, "name" | "price">
@@ -14,10 +14,10 @@ export function BookingSummary({
   selectedDate,
 }: BookingSummaryProps) {
   const rows = [
-    { label: "Data", value: <LocalDate value={selectedDate} format="full" /> },
+    { label: "Data", value: <ShopDate value={selectedDate} format="full" /> },
     {
       label: "Horário",
-      value: <LocalDate value={selectedDate} format="time" />,
+      value: <ShopDate value={selectedDate} format="time" />,
     },
     { label: "Serviço", value: service.name },
     { label: "Barbearia", value: barbershop.name },

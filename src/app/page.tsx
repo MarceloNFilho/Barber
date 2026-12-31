@@ -1,7 +1,7 @@
 import { Title } from "@/components/ui/title"
 import { Search } from "@/features/barbershops"
 import { listBarbershopOffers } from "@/features/barbershops/server/queries"
-import { BarbershopExplorer } from "@/features/bookings"
+import { AvailabilityPreload, BarbershopExplorer } from "@/features/bookings"
 import {
   listConcludedBookings,
   listConfirmedBookings,
@@ -26,6 +26,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <AvailabilityPreload />
       <HomeBanner
         title={firstName ? `Olá, ${firstName}` : "Reserve seu horário"}
       >

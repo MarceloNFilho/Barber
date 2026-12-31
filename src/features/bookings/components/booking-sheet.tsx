@@ -4,7 +4,7 @@ import { SheetContent } from "@/components/ui/sheet"
 import { useState } from "react"
 import type { BookingRequest } from "../domain/types"
 import { BookingConfirmation } from "./booking-confirmation"
-import { BookingForm } from "./booking-form"
+import { type BookedPeriod, BookingForm } from "./booking-form"
 
 interface BookingSheetProps {
   request: BookingRequest
@@ -18,13 +18,14 @@ function BookingSteps({
   onBooked,
   onClose,
 }: Omit<BookingSheetProps, "onCloseAutoFocus">) {
-  const [bookedDate, setBookedDate] = useState<Date>()
+  const [period, setPeriod] = useState<BookedPeriod>()
 
-  if (bookedDate) {
+  if (period) {
     return (
       <BookingConfirmation
         request={request}
-        date={bookedDate}
+        date={period.startsAt}
+        endsAt={period.endsAt}
         onClose={onClose}
       />
     )
@@ -33,8 +34,8 @@ function BookingSteps({
   return (
     <BookingForm
       request={request}
-      onBooked={(date) => {
-        setBookedDate(date)
+      onBooked={(bookedPeriod) => {
+        setPeriod(bookedPeriod)
         onBooked()
       }}
     />

@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils"
-import { TIME_LIST } from "../domain/time-slots"
 
 const TEETH_OFFSETS = [-1 / 3, 0, 1 / 3]
 const RESTING_SCALE = 0.62
@@ -10,6 +9,7 @@ function getToothScale(distance: number) {
 }
 
 interface CombTeethProps {
+  timeline: string[]
   openTimes: string[]
   freeTimes: string[]
   selectedIndex: number | undefined
@@ -17,6 +17,7 @@ interface CombTeethProps {
 }
 
 export function CombTeeth({
+  timeline,
   openTimes,
   freeTimes,
   selectedIndex,
@@ -26,7 +27,7 @@ export function CombTeeth({
     <div aria-hidden>
       <div className="h-3.5 rounded-md bg-input/60" />
       <div className="-mt-1 grid h-16 auto-cols-fr grid-flow-col">
-        {TIME_LIST.map((time, index) => {
+        {timeline.map((time, index) => {
           const isOpen = openTimes.includes(time)
           const isFree = isOpen && freeTimes.includes(time)
           return (
@@ -53,7 +54,7 @@ export function CombTeeth({
         })}
       </div>
       <div className="mt-1 grid auto-cols-fr grid-flow-col text-[0.8125rem] text-muted-foreground tabular-nums">
-        {TIME_LIST.map((time, index) => (
+        {timeline.map((time, index) => (
           <span
             key={time}
             className="flex h-5 w-0 justify-center justify-self-center"

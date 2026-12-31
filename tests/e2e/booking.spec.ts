@@ -1,22 +1,22 @@
 import { expect, test } from "@playwright/test"
 import { createPrismaClient } from "../../src/server/create-prisma-client"
 import { getTestDatabaseUrl } from "../support/database-url"
-import {
-  clearDatabase,
-  createSession,
-  createShop,
-  createUser,
-} from "../support/fixtures"
+import { clearClients, createSession, createUser } from "../support/fixtures"
 
 const db = createPrismaClient(getTestDatabaseUrl("e2e"))
 const SESSION_TOKEN = "e2e-session"
 
+const getShopTime = (date: Date) =>
+  date.toLocaleTimeString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+
 test.beforeEach(async () => {
-  await clearDatabase(db)
+  await clearClients(db)
   const user = await createUser(db, "Ana Teste")
   await createSession(db, user.id, SESSION_TOKEN)
-  await createShop(db, "Navalha", [{ name: "Barba", price: 40 }])
-  await createShop(db, "Tesoura", [{ name: "Corte de Cabelo", price: 60 }])
 })
 
 test.afterAll(() => db.$disconnect())
@@ -57,7 +57,8 @@ test("a client filters, books and cancels", async ({
   await expect(
     page.getByRole("heading", { name: "Horário reservado" }),
   ).toBeVisible()
-  expect(await db.booking.count()).toBe(1)
+  const booking = await db.booking.findFirstOrThrow()
+  expect(getShopTime(booking.startsAt)).toBe("10:00")
 
   await page.getByRole("link", { name: "Ver agendamentos" }).click()
   await page.getByRole("button", { name: /10:00/ }).click()
@@ -67,7 +68,7 @@ test("a client filters, books and cancels", async ({
     .getByRole("button", { name: "Cancelar reserva" })
     .click()
   await expect(page.getByText("Nenhum horário marcado")).toBeVisible()
-  expect(await db.booking.count()).toBe(0)
+  expect(await db.booking.count({ where: { status: "CONFIRMED" } })).toBe(0)
 })
 
 test("a visitor is asked to sign in before booking", async ({ page }) => {

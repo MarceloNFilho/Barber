@@ -1,7 +1,7 @@
 # Status
 
 **Updated:** 2026-12-31
-**Now:** stage 4 in review. Next: stage 5.
+**Now:** stage 5 in review. Next: stage 6.
 
 ## Restructuring
 
@@ -11,20 +11,23 @@
 | 1     | Rules, architecture, patterns, design system and decisions                                                                | Done      |
 | 2     | Tests of what already works, running on GitHub                                                                            | Done      |
 | 3     | Versions: Next.js, React, Tailwind, Prisma, Zod, TypeScript, ESLint                                                       | Done      |
-| 4     | `src/` by area, strict types, unused code and images removed                                                              | In review |
-| 5     | Data and speed: cache, fewer round trips, shop time zone, professionals, duration, status, indexes and overlap constraint | To do     |
+| 4     | `src/` by area, strict types, unused code and images removed                                                              | Done      |
+| 5     | Data and speed: cache, fewer round trips, shop time zone, professionals, duration, status, indexes and overlap constraint | In review |
 | 6     | Better Auth with the current Google accounts                                                                              | To do     |
 | 7     | Final review of screens, accessibility and speed against the starting point                                               | To do     |
 
 ## Waiting for the owner
 
 - The order in `docs/ROADMAP.md`.
-- Before stage 5: access to Neon for a development database.
+- Before merging stage 5: approval to apply the migration `schedule_model` to the real database.
+- ADR 0013, proposed in stage 5.
+- The pooled Neon address in `DATABASE_URL` on Vercel.
 - Before stage 6: Google return address and a new secret on Vercel.
 - Content: real "Sobre nós" text, phones and larger photos.
 
 ## Known differences from the documents
 
-- Rules marked as partial in `docs/DOMAIN.md` remain until stage 5.
+- The trigger `fill_booking_schedule` completes bookings written by the version before stage 5. Remove it in stage 7.
+- There is no separate development database, by the owner's choice while the site is in tests. Automated tests still use the throwaway one.
 - `react-day-picker` 8 and `date-fns` 3 stay: they support React 19, and changing them brings nothing to the client today.
-- `pg` warns that `sslmode=require` will change meaning in its next major version. Use `sslmode=verify-full` when the pooled address is set in stage 5.
+- `pg` warns that `sslmode=require` will change meaning in its next major version. Use `sslmode=verify-full` when the pooled address is set.

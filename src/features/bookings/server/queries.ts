@@ -7,7 +7,8 @@ import type { Booking } from "../domain/types"
 
 const bookingSelect = {
   id: true,
-  date: true,
+  startsAt: true,
+  endsAt: true,
   service: {
     select: {
       id: true,
@@ -22,27 +23,28 @@ const bookingSelect = {
 
 type BookingRow = Prisma.BookingGetPayload<{ select: typeof bookingSelect }>
 
-function toBooking({ id, date, service }: BookingRow): Booking {
+function toBooking({ id, startsAt, endsAt, service }: BookingRow): Booking {
   const { barbershop, price, ...rest } = service
   return {
     id,
-    date,
+    date: startsAt,
+    endsAt,
     service: { ...rest, price: price.toNumber() },
     barbershop,
   }
 }
 
 async function listCurrentUserBookings(
-  date: Prisma.DateTimeFilter,
+  startsAt: Prisma.DateTimeFilter,
   order: Prisma.SortOrder,
 ) {
   const user = await getCurrentUser()
   if (!user) return []
 
   const bookings = await db.booking.findMany({
-    where: { userId: user.id, date },
+    where: { userId: user.id, status: "CONFIRMED", startsAt },
     select: bookingSelect,
-    orderBy: { date: order },
+    orderBy: { startsAt: order },
   })
   return bookings.map(toBooking)
 }

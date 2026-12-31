@@ -30,3 +30,14 @@ export interface BarbershopDetails extends Barbershop {
   phones: string[]
   services: ServiceDetails[]
 }
+
+export interface OpeningHours {
+  weekday: number
+  opensAtMinutes: number
+  closesAtMinutes: number
+}
+
+export interface ShopSchedule {
+  openingHours: OpeningHours[]
+  professionalIds: string[]
+}

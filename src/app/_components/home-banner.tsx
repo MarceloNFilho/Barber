@@ -1,6 +1,6 @@
 import Image from "next/image"
 import type { ReactNode } from "react"
-import { LocalDate } from "@/components/ui/local-date"
+import { ShopDate } from "@/components/ui/shop-date"
 
 interface HomeBannerProps {
   title: string
@@ -23,7 +23,7 @@ export function HomeBanner({ title, children }: HomeBannerProps) {
 
       <div className="page flex min-h-[420px] flex-col justify-end pt-[212px] pb-8 lg:min-h-[500px] lg:pt-28 lg:pb-12">
         <p className="text-foreground/80">
-          <LocalDate value={new Date()} format="full" />
+          <ShopDate value={new Date()} format="full" />
         </p>
         <h1 className="type-banner mt-2">{title}</h1>
         {children}

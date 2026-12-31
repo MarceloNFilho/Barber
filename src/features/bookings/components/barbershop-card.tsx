@@ -3,14 +3,15 @@ import { formatCurrency } from "@/lib/format-currency"
 import Image from "next/image"
 import Link from "next/link"
 import { TIME_PARAM } from "../domain/time-slots"
-import type { LoadedDay } from "../hooks/use-day-availability"
+import type { DayStatus } from "../hooks/use-day-availability"
 import { NextTimes } from "./next-times"
 
 interface BarbershopCardProps {
   barbershop: BarbershopOffer
   service?: { name: string; price: number }
   listParams: string
-  day: LoadedDay
+  dayStatus: DayStatus
+  dayLabel?: string
   freeTimes: string[]
   selectedTime?: string
 }
@@ -24,7 +25,8 @@ export function BarbershopCard({
   barbershop,
   service,
   listParams,
-  day,
+  dayStatus,
+  dayLabel,
   freeTimes,
   selectedTime,
 }: BarbershopCardProps) {
@@ -70,10 +72,10 @@ export function BarbershopCard({
           </p>
         )}
 
-        {day !== "unavailable" && (
+        {dayStatus !== "unavailable" && (
           <NextTimes
             barbershopName={barbershop.name}
-            day={day}
+            dayLabel={dayLabel}
             freeTimes={freeTimes}
             selectedTime={selectedTime}
             getHref={getHref}

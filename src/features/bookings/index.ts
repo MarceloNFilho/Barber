@@ -1,5 +1,6 @@
 export { BarbershopExplorer } from "./components/barbershop-explorer"
 export { BookAgainButton } from "./components/book-again-button"
+export { AvailabilityPreload } from "./components/availability-preload"
 export { BookingItem } from "./components/booking-item"
 export { BookingProvider } from "./components/booking-provider"
 export { Countdown } from "./components/countdown"

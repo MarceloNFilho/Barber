@@ -1,14 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
-import { getOpenDayLabel } from "../domain/time-slots"
 
 const VISIBLE_TIMES = 3
 const HIDDEN_WHEN_NARROW = "nth-3:max-[359px]:hidden"
 
 interface NextTimesProps {
   barbershopName: string
-  day: Date | "loading"
+  dayLabel: string | undefined
   freeTimes: string[]
   selectedTime?: string
   getHref: (time: string) => string
@@ -16,12 +15,12 @@ interface NextTimesProps {
 
 export function NextTimes({
   barbershopName,
-  day,
+  dayLabel,
   freeTimes,
   selectedTime,
   getHref,
 }: NextTimesProps) {
-  const isLoading = day === "loading"
+  const isLoading = dayLabel === undefined
   const nextTimes = freeTimes
     .filter((time) => !selectedTime || time >= selectedTime)
     .slice(0, VISIBLE_TIMES)
@@ -30,7 +29,7 @@ export function NextTimes({
     <div className="mt-auto pt-3 sm:pt-4">
       <p className="mb-1.5 flex min-h-5 items-center text-sm text-muted-foreground">
         {!isLoading &&
-          `${nextTimes.length > 0 ? "Livre" : "Sem horários"} ${getOpenDayLabel(day)}`}
+          `${nextTimes.length > 0 ? "Livre" : "Sem horários"} ${dayLabel}`}
       </p>
       <div className="grid min-h-11 grid-cols-2 gap-1.5 min-[360px]:grid-cols-3">
         {isLoading

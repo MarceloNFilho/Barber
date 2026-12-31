@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vitest/config"
 
-process.env.TZ = "America/Sao_Paulo"
+process.env.TZ = "America/Manaus"
 
 const alias = {
   "@": fileURLToPath(new URL("./src", import.meta.url)),

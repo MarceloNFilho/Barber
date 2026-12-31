@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { Search } from "@/features/barbershops"
 import { listBarbershopOffers } from "@/features/barbershops/server/queries"
-import { BarbershopExplorer } from "@/features/bookings"
+import { AvailabilityPreload, BarbershopExplorer } from "@/features/bookings"
 import { TicketNotice } from "@/components/ui/ticket-notice"
 import { buttonVariants } from "@/components/ui/button"
 
@@ -26,6 +26,7 @@ export default async function BarberShopsPage({
 
   return (
     <div className="page pt-6 pb-16 lg:pt-12 lg:pb-24">
+      <AvailabilityPreload />
       <div className="mb-8 lg:hidden">
         <Suspense>
           <Search />
